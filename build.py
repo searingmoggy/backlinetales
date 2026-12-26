@@ -339,7 +339,7 @@ def home(lang):
 def welcome(lang):
     it = lang == 'it'
     if it:
-        kicker = 'Questa casa non è un albergo (ma si entra senza bussare)'
+        kicker = 'Questa home non è un albergo (ma si entra senza bussare)'
         testo = '''<p>Partiamo dalle cose ovvie, che sono sempre le più sottovalutate: là fuori, sui palchi d’Italia, d’Europa e del mondo, ci sono colleghe infinitamente più esperte e geniali di me. Gente che risolve con un cacciavite e un pezzo di nastro americano problemi che io affronterei con un trattato in tre volumi. Quindi no: qui non si insegna niente a nessuna. Niente cattedre, niente lavagne, niente «best practice» calate dall’alto come le tavole della legge.</p>
 <p>Questo posto è un <strong>raccoglitore aperto</strong>, un po’ diario di bordo e un po’ workcase: ci finisce dentro quello che mi capita facendo il mestiere più bello del mondo (sì, lo penso davvero, anche alle quattro di notte durante il carico). Serve soprattutto a me, per quando la memoria comincerà a perdere colpi: saprò di poter tornare qui e regalarmi un «wow!» per tutto quello che ho avuto la fortuna di vivere e condividere. Una strana madeleine proustiana, ma al gusto di flussante e di nastro gaffer.</p>
 <p>Vorrei che questo posto diventasse anche un modo per darci una mano: confrontarci, scambiarci idee, progetti e visioni, emanciparci un po’ da sole e ricavarne tutte qualcosa di buono. Un luogo sicuro, che di questi tempi non è poco.</p>'''
@@ -350,7 +350,7 @@ def welcome(lang):
         chiusa = 'E per finire, ma non per importanza: qui dentro fascismo, discriminazione, prevaricazione, opportunismo e ghettizzazione non sono opinioni da rispettare. Sono roba da combattere, senza esitazioni e senza «però».'
         firma = '— Vincenzo, dal fondo del palco'
     else:
-        kicker = 'This house is not a hotel (but no need to knock)'
+        kicker = 'This home is not a hotel (but no need to knock)'
         testo = '''<p>Let’s start with the obvious, which is always the most underrated: out there, on stages across Italy, Europe and the world, there are colleagues infinitely more skilled and brilliant than me. People who fix with a screwdriver and a strip of gaffer tape what I would tackle with a three-volume treatise. So no: nobody is teaching anybody anything here. No lecterns, no blackboards, no “best practices” handed down like stone tablets.</p>
 <p>This place is an <strong>open binder</strong>, part logbook and part workcase: in goes whatever happens to me while doing the best job in the world (yes, I mean it, even at 4 a.m. during load-out). It is mostly for me, for when my memory starts to slip: I will know I can come back here and treat myself to a “wow!” for everything I have been lucky enough to live and share. A strange Proustian madeleine, but flavoured with solder flux and gaffer tape.</p>
 <p>I would like this place to also become a way to lend each other a hand: to compare notes, swap ideas, projects and visions, emancipate ourselves a little and all get something good out of it. A safe place, which these days is no small thing.</p>'''
