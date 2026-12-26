@@ -207,3 +207,7 @@ aside.lato{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:36p
 .badges a{display:flex;align-items:center;height:56px;padding:8px 12px;background:#fff;border:2px solid #fff;border-radius:12px}
 .badges a:hover,.badges a:focus-visible{border-color:var(--taxi)}
 .badges img{height:40px;width:auto;display:block}
+
+/* Footer sempre in fondo anche nelle pagine corte */
+body{display:flex;flex-direction:column;min-height:100vh}
+main{flex:1 0 auto}
