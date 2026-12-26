@@ -322,6 +322,11 @@ def home(lang):
 <h2>{'Storie dalla strada' if it else 'Stories from the road'} <em>{'e qualcuna dal banco di casa' if it else 'and a few from the home bench'}</em></h2>
 {storie}
 </section>
+<section class="wrap sezione">
+<h2>{'La collezione dei pass' if it else 'The pass collection'} <em>{'ogni pass, una storia (o due)' if it else 'one pass, one story (or two)'}</em></h2>
+<p>{'I pass arriveranno insieme alle storie: ognuno aprirà il backstage del suo tour.' if it else 'The passes will arrive with the stories: each one will open the backstage of its tour.'}</p>
+<div class="collezione" aria-hidden="true">{''.join(f'<span class="appeso"><span class="cordino" style="background:{c}"></span><span class="clip"></span><span class="foto-pass"></span></span>' for c in ('#A8C686','#0F5132','#141414'))}</div>
+</section>
 <section class="fascia">
 <div class="wrap">
 <h2>{'Ciao, sono Vincenzo.' if it else 'Hi, I’m Vincenzo.'}</h2>
@@ -334,23 +339,23 @@ def home(lang):
 def welcome(lang):
     it = lang == 'it'
     if it:
-        kicker = 'Prima di tutto, mettiamoci d’accordo'
+        kicker = 'Questa casa non è un albergo (ma si entra senza bussare)'
         testo = '''<p>Partiamo dalle cose ovvie, che sono sempre le più sottovalutate: là fuori, sui palchi d’Italia, d’Europa e del mondo, ci sono colleghe infinitamente più esperte e geniali di me. Gente che risolve con un cacciavite e un pezzo di nastro americano problemi che io affronterei con un trattato in tre volumi. Quindi no: qui non si insegna niente a nessuna. Niente cattedre, niente lavagne, niente «best practice» calate dall’alto come le tavole della legge.</p>
-<p>Questo posto è un <strong>raccoglitore aperto</strong>, un po’ diario di bordo e un po’ cassetto delle cianfrusaglie: ci finisce dentro quello che mi capita facendo il mestiere più bello del mondo (sì, lo penso davvero, anche alle quattro di notte durante il carico). Serve soprattutto a me, per quando la memoria comincerà a perdere colpi: saprò di poter tornare qui e regalarmi un «wow!» per tutto quello che ho avuto la fortuna di vivere e condividere. Una strana madeleine proustiana, ma al gusto di flussante e di nastro gaffer.</p>
+<p>Questo posto è un <strong>raccoglitore aperto</strong>, un po’ diario di bordo e un po’ workcase: ci finisce dentro quello che mi capita facendo il mestiere più bello del mondo (sì, lo penso davvero, anche alle quattro di notte durante il carico). Serve soprattutto a me, per quando la memoria comincerà a perdere colpi: saprò di poter tornare qui e regalarmi un «wow!» per tutto quello che ho avuto la fortuna di vivere e condividere. Una strana madeleine proustiana, ma al gusto di flussante e di nastro gaffer.</p>
 <p>Vorrei che questo posto diventasse anche un modo per darci una mano: confrontarci, scambiarci idee, progetti e visioni, emanciparci un po’ da sole e ricavarne tutte qualcosa di buono. Un luogo sicuro, che di questi tempi non è poco.</p>'''
         intro = 'Ho provato a renderlo un posto inclusivo e allergico ai soldi. Da qui, il regolamento di condominio:'
-        regole = ['<strong>Si parla al femminile sovraesteso.</strong> Non il maschile «universale», non lo schwa: il femminile, per tutte. Ci si abitua in fretta, ed è comodissimo.',
+        regole = ['<strong>Usiamo preferibilmente il femminile sovraesteso.</strong> Non il maschile «universale», non lo schwa: il femminile, per tutte. Ci si abitua in fretta, ed è comodissimo.',
                   '<strong>Qui non si vende niente.</strong> Niente Patreon, niente abbonamenti, niente newsletter, niente email promozionali che ti inseguono come i volantini della pizzeria. Mai.',
                   '<strong>Quello che trovi, prendilo.</strong> Puoi usarlo liberamente, a una sola condizione: riconoscere chi ha fatto cosa. Gratis, sì; anonimo, no.']
         chiusa = 'E per finire, ma non per importanza: qui dentro fascismo, discriminazione, prevaricazione, opportunismo e ghettizzazione non sono opinioni da rispettare. Sono roba da combattere, senza esitazioni e senza «però».'
         firma = '— Vincenzo, dal fondo del palco'
     else:
-        kicker = 'First things first: a few ground rules'
+        kicker = 'This house is not a hotel (but no need to knock)'
         testo = '''<p>Let’s start with the obvious, which is always the most underrated: out there, on stages across Italy, Europe and the world, there are colleagues infinitely more skilled and brilliant than me. People who fix with a screwdriver and a strip of gaffer tape what I would tackle with a three-volume treatise. So no: nobody is teaching anybody anything here. No lecterns, no blackboards, no “best practices” handed down like stone tablets.</p>
-<p>This place is an <strong>open binder</strong>, part logbook and part junk drawer: in goes whatever happens to me while doing the best job in the world (yes, I mean it, even at 4 a.m. during load-out). It is mostly for me, for when my memory starts to slip: I will know I can come back here and treat myself to a “wow!” for everything I have been lucky enough to live and share. A strange Proustian madeleine, but flavoured with solder flux and gaffer tape.</p>
+<p>This place is an <strong>open binder</strong>, part logbook and part workcase: in goes whatever happens to me while doing the best job in the world (yes, I mean it, even at 4 a.m. during load-out). It is mostly for me, for when my memory starts to slip: I will know I can come back here and treat myself to a “wow!” for everything I have been lucky enough to live and share. A strange Proustian madeleine, but flavoured with solder flux and gaffer tape.</p>
 <p>I would like this place to also become a way to lend each other a hand: to compare notes, swap ideas, projects and visions, emancipate ourselves a little and all get something good out of it. A safe place, which these days is no small thing.</p>'''
         intro = 'I have tried to make it inclusive and allergic to money. Hence the house rules:'
-        regole = ['<strong>The Italian pages speak in the generic feminine.</strong> Not the “universal” masculine, not the schwa: the feminine, for everyone. You get used to it fast, and it is very handy.',
+        regole = ['<strong>The Italian pages preferably use the generic feminine.</strong> Not the “universal” masculine, not the schwa: the feminine, for everyone. You get used to it fast, and it is very handy.',
                   '<strong>Nothing is for sale here.</strong> No Patreon, no subscriptions, no newsletter, no promo emails chasing you like pizza flyers. Ever.',
                   '<strong>Whatever you find, take it.</strong> Use it freely, on one condition: credit who made what. Free, yes; anonymous, no.']
         chiusa = 'Last but not least: in here, fascism, discrimination, abuse of power, opportunism and ghettoisation are not opinions to be respected. They are things to fight, without hesitation and without “buts”.'
