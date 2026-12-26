@@ -225,3 +225,11 @@ body>header,body>main,body>footer{width:100%}
 .copertina img{height:clamp(260px,48vw,520px)}
 .video{margin:16px 0 8px;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:6px 6px 0 var(--ink);background:#000}
 .video video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.condividi{margin:28px 0 8px;padding:20px 22px;background:var(--panna);border:2px solid var(--ink);border-radius:20px}
+.condividi .tasti{display:flex;flex-wrap:wrap;gap:8px}
+.condividi .btn{font-size:14px;min-height:40px;padding:0 16px;cursor:pointer}
+.condividi .esito{margin:10px 0 0;font-family:var(--sans);font-size:14px;min-height:1.2em}
+.dispositivo{padding:18px 20px;background:var(--pistacchio);border:2px solid var(--ink);border-radius:20px;font-family:var(--sans);font-size:15px;line-height:1.5}
+.dispositivo p{margin:0 0 8px}
+.dispositivo .nota-aff{font-size:13px;font-style:italic;margin:0}
+.testo a,.dispositivo a{color:var(--ink);text-decoration-color:var(--terracotta);text-decoration-thickness:2px;text-underline-offset:3px}

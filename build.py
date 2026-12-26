@@ -51,7 +51,7 @@ BADGES = [
 
 ONDA = '<svg class="onda" viewBox="0 0 300 16" aria-hidden="true"><path d="M4 10 Q 40 2 76 10 T 148 10 T 220 10 T 296 8" fill="none" stroke="#B4442F" stroke-width="5" stroke-linecap="round"/></svg>'
 
-def page(key, lang, title, desc, body):
+def page(key, lang, title, desc, body, og_image='/assets/img/icon-512.png', og_type='website'):
     t = T[lang]; p = PAGES[key]
     nav = lambda k, label, hash='': f'<a href="{PAGES[k][lang]}{hash}"{" aria-current=\"page\"" if k == key and not hash else ""}>{label}</a>'
     robots = '<meta name="robots" content="noindex">' if NOINDEX else ''
@@ -66,6 +66,18 @@ def page(key, lang, title, desc, body):
 <link rel="alternate" hreflang="it" href="https://backlinetales.org{p['it']}">
 <link rel="alternate" hreflang="en" href="https://backlinetales.org{p['en']}">
 <link rel="canonical" href="https://backlinetales.org{p[lang]}">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#FFC20E">
+<meta property="og:site_name" content="Backline Tales">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="https://backlinetales.org{p[lang]}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:image" content="https://backlinetales.org{og_image}">
+<meta property="og:locale" content="{'it_IT' if lang == 'it' else 'en_GB'}">
+<meta name="twitter:card" content="summary_large_image">
 {FONTS}
 <link rel="stylesheet" href="/assets/style.css?v={_v('assets/style.css')}">
 </head>
@@ -101,7 +113,7 @@ def page(key, lang, title, desc, body):
 STORIE = [
   dict(id='scac', tour='bb', artist='Bandabardò', tourname={'it':'Fandango Summer Tour 2025','en':'Fandango Summer Tour 2025'}, pass_='giallo',
        kind={'it':'Riparazioni · Video','en':'Repairs · Video'}, title={'it':'Salvando una Scaccianuvole','en':'Saving a Scaccianuvole'},
-       dek={'it':'Il recupero post-tour della chitarra di Enrico Greppi detto Erriquez: una tavola che cede e un Bridge Doctor.','en':'The post-tour recovery of Erriquez’s guitar: a sinking top and a Bridge Doctor.'},
+       dek={'it':'Il recupero post-tour dell’ammiraglia acustica di Andrea Orlandini (che fu di Erriquez): una tavola che cede e un Bridge Doctor.','en':'The post-tour recovery of Andrea Orlandini’s flagship acoustic (which once belonged to Erriquez): a sinking top and a Bridge Doctor.'},
        skills={'it':'liuteria, chitarre acustiche','en':'luthiery, acoustic guitars'}, published=True, cover='/assets/img/storie/scaccianuvole.jpg'),
   dict(id='paletta', tour='ar', artist='Arisa', tourname={'it':'Tour estivo 2026','en':'Summer tour 2026'}, pass_='',
        kind={'it':'Riparazioni','en':'Repairs'}, title={'it':'La paletta che si era spezzata','en':'The headstock that snapped'},
@@ -307,31 +319,49 @@ def tools(lang):
 </div>'''
     return page('tools', lang, ('Cassetta degli attrezzi' if it else 'Toolbox') + ' — Backline Tales', 'Strumenti per backliner: software, modelli e guide.' if it else 'Tools for backline techs: software, templates and guides.', body)
 
+
+def condividi(lang, path, titolo):
+    from urllib.parse import quote
+    it = lang == 'it'
+    url = 'https://backlinetales.org' + path
+    u, t = quote(url, safe=''), quote(titolo + ' — Backline Tales', safe='')
+    links = [('WhatsApp', f'https://wa.me/?text={t}%20{u}'), ('Telegram', f'https://t.me/share/url?url={u}&text={t}'),
+             ('Facebook', f'https://www.facebook.com/sharer/sharer.php?u={u}'), ('Bluesky', f'https://bsky.app/intent/compose?text={t}%20{u}'),
+             ('Email', f'mailto:?subject={t}&body={u}')]
+    msg_ig = ('Link copiato! Su Instagram incollalo in una storia (sticker “Link”) o in un messaggio.' if it else 'Link copied! On Instagram, paste it into a story (“Link” sticker) or a message.')
+    return (f'<div class="condividi" data-url="{url}" data-title="{html.escape(titolo)}" data-ig="{html.escape(msg_ig)}" data-ok="{"Link copiato!" if it else "Link copied!"}">'
+            f'<p class="kicker" style="font-size:13px;margin:0 0 10px">{"Condividi la storia" if it else "Share the story"}</p><div class="tasti">'
+            f'<button type="button" class="btn" data-azione="ig">Instagram</button>'
+            + ''.join(f'<a class="btn ghost" href="{h}" target="_blank" rel="noopener">{n}</a>' for n, h in links) +
+            f'<button type="button" class="btn ghost" data-azione="copia">{"Copia link" if it else "Copy link"}</button>'
+            f'<button type="button" class="btn ghost" data-azione="nativa" hidden>{"Altro…" if it else "More…"}</button></div>'
+            f'<p class="esito" role="status" aria-live="polite"></p></div>')
+
 # --- Prima storia: Salvando una Scaccianuvole ---
 # Video: quando è online, metti qui l'indirizzo per incorporarlo (YouTube nocookie, Vimeo, Internet Archive...)
 VIDEO_SCAC = {'it': '/video/scaccianuvole/it/index.m3u8', 'en': '/video/scaccianuvole/en/index.m3u8'}
 
 SCAC = {
  'it': dict(kicker='Riparazioni · Bandabardò', title='Salvando una <em>Scaccianuvole</em>', plain='Salvando una Scaccianuvole',
-   dek='Il recupero post-tour della chitarra di Enrico Greppi detto Erriquez.',
+   dek='Il recupero post-tour dell’ammiraglia acustica di Andrea Orlandini (che fu di Erriquez).',
    meta='di Vincenzo Zingaro · intervento di gennaio 2026',
    alt='La Martin JC-16RGTE vista dall’alto: tavola, buca e ponte',
    video_t='Il video', video_note='Voce e sottotitoli in italiano. Otto minuti, con attrezzi, misure e passaggi in ordine.',
    desc_t='Di cosa parla',
-   desc=['Questa Martin JC-16RGTE del 2007 era di Erriquez. Oggi è l’unica chitarra acustica che Andrea “Orla” Orlandini usa in tour con la Bandabardò. Dopo l’estate 2025 la tavola si era deformata: sotto la tensione delle corde, il ponte stava sprofondando.',
-         'Nel gennaio 2026 l’ho curata senza aprire la cassa: un foro nel ponte, un sostegno montato all’interno (il JLD Bridge Doctor) e una regolazione a piccoli passi.'],
+   desc=['Questa Martin ha cantato amore alle persiane, alle piazze e ai cuori di migliaia di persone tra le mani di Enrico Greppi, il “nostro” Erriquez. Ma se nulla si crea né si distrugge, solo si trasforma, lei è solo passata al lato “stonesiano” della forza: ora suona nelle mani di Orla, Andrea Orlandini. Oggi è l’unica chitarra acustica che Andrea “Orla” Orlandini usa in tour con la Bandabardò. Dopo l’estate 2025 la tavola si era deformata: sotto la tensione delle corde, il ponte stava sprofondando.',
+         'Nel gennaio 2026 l’ho curata senza aprire la cassa: un foro nel ponte, un sostegno montato all’interno (il <a href="https://www.jldguitar.net/warped_tops/fixtop.html" rel="noopener">JLD Bridge Doctor</a>) e una regolazione a piccoli passi.'],
    short='In breve', rows=[('Strumento','Martin JC-16RGTE, 2007. Tavola in abete Sitka, fasce e fondo in palissandro indiano'),('Problema','Tavola deformata, ponte che sprofonda'),('Intervento','Installazione di un JLD Bridge Doctor'),('Riposo','Uno o due giorni senza corde'),('Esito','Tavola molto più in piano, ponte sostenuto dall’interno')],
-   tags=['liuteria','chitarre acustiche','Bridge Doctor'], music='Musica: “Driving On Country Roads” di Dagored (freetouse.com).', tour='Fandango Summer Tour 2025', more='Torna alle storie'),
+   tags=['liuteria','chitarre acustiche','Bridge Doctor'], device=('Il dispositivo','<a href="https://www.jldguitar.net/warped_tops/fixtop.html" rel="noopener">JLD Bridge Doctor</a>: sito del produttore.','Per le acquirenti europee: si trova in vendita da <a href="https://maderasbarber.com/it/ponticello-sellette-e-cordali/8524-jld-bridge-doctor-bd-1p.html" rel="noopener">Maderas Barber</a> (Spagna).','Non sono in alcun modo affiliato a questi siti: nessuna commissione, nessun codice sconto.'), music='Musica: “Driving On Country Roads” di Dagored (freetouse.com).', tour='Fandango Summer Tour 2025', more='Torna alle storie'),
  'en': dict(kicker='Repairs · Bandabardò', title='Saving a <em>Scaccianuvole</em>', plain='Saving a Scaccianuvole',
-   dek='The post-tour recovery of a guitar that belonged to Enrico Greppi, known as Erriquez.',
+   dek='The post-tour recovery of Andrea Orlandini’s flagship acoustic (which once belonged to Erriquez).',
    meta='by Vincenzo Zingaro · repair from January 2026',
    alt='The Martin JC-16RGTE seen from above: top, soundhole and bridge',
    video_t='The video', video_note='English voiceover and subtitles. Eight minutes, with tools, measurements and steps in order.',
    desc_t='What it is about',
-   desc=['This 2007 Martin JC-16RGTE used to belong to Erriquez. Today it is the only acoustic guitar Andrea “Orla” Orlandini plays on tour with Bandabardò. After the summer of 2025 its top had warped: under the tension of the strings, the bridge was sinking.',
-         'In January 2026 I treated it without opening the body: a hole in the bridge, a support fitted inside (the JLD Bridge Doctor) and a gradual adjustment.'],
+   desc=['This Martin sang love to window shutters, to town squares and to the hearts of thousands of people in the hands of Enrico Greppi, “our” Erriquez. But if nothing is created or destroyed, only transformed, she has simply crossed over to the “Stonesian” side of the Force: now she plays in the hands of Orla, Andrea Orlandini. Today it is the only acoustic guitar Andrea “Orla” Orlandini plays on tour with Bandabardò. After the summer of 2025 its top had warped: under the tension of the strings, the bridge was sinking.',
+         'In January 2026 I treated it without opening the body: a hole in the bridge, a support fitted inside (the <a href="https://www.jldguitar.net/warped_tops/fixtop.html" rel="noopener">JLD Bridge Doctor</a>) and a gradual adjustment.'],
    short='In short', rows=[('Instrument','Martin JC-16RGTE, 2007. Sitka spruce top, East Indian rosewood back and sides'),('Problem','Warped top, sinking bridge'),('Repair','JLD Bridge Doctor installed'),('Rest','One or two days without strings'),('Result','A much flatter top, a bridge supported from inside')],
-   tags=['luthiery','acoustic guitars','Bridge Doctor'], music='Music: “Driving On Country Roads” by Dagored (freetouse.com).', tour='Fandango Summer Tour 2025', more='Back to the stories'),
+   tags=['luthiery','acoustic guitars','Bridge Doctor'], device=('The device','<a href="https://www.jldguitar.net/warped_tops/fixtop.html" rel="noopener">JLD Bridge Doctor</a>: the maker’s website.','For buyers in Europe: it is on sale at <a href="https://maderasbarber.com/it/ponticello-sellette-e-cordali/8524-jld-bridge-doctor-bd-1p.html" rel="noopener">Maderas Barber</a> (Spain).','I am not affiliated with these sites in any way: no commission, no discount code.'), music='Music: “Driving On Country Roads” by Dagored (freetouse.com).', tour='Fandango Summer Tour 2025', more='Back to the stories'),
 }
 
 def scaccianuvole(lang):
@@ -355,6 +385,7 @@ def scaccianuvole(lang):
 <h2 style="margin-top:0">{c['desc_t']}</h2>
 {''.join(f'<p>{p}</p>' for p in c['desc'])}
 {video}
+{condividi(lang, PAGES['scac'][lang], c['plain'])}
 <p class="fine" aria-hidden="true">✻ ✻ ✻</p>
 <p><a class="btn ghost" href="{PAGES['home'][lang]}">← {c['more']}</a></p>
 </div>
@@ -363,11 +394,12 @@ def scaccianuvole(lang):
 <p class="kicker" style="margin-top:18px;font-size:12px">Bandabardò</p><p style="margin:2px 0 0;font-style:italic;font-size:18px">{c['tour']}</p></div>
 <div><p class="kicker" style="font-size:13px;margin-bottom:12px">{c['short']}</p>
 <table class="t"><thead><tr><th scope="col" style="width:38%">{'Voce' if lang=='it' else 'Item'}</th><th scope="col" style="width:62%">{'Dettaglio' if lang=='it' else 'Detail'}</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="dispositivo"><p class="kicker" style="font-size:13px;margin:0 0 10px">{c['device'][0]}</p><p>{c['device'][1]}</p><p>{c['device'][2]}</p><p class="nota-aff">{c["device"][3]}</p></div>
 <p>{''.join(f'<span class="tag">{t}</span>' for t in c['tags'])}</p>
 </aside>
 </div>
 </article>'''
-    return page('scac', lang, f"{c['plain']} — Backline Tales", c['dek'], body)
+    return page('scac', lang, f"{c['plain']} — Backline Tales", c['dek'], body, og_image=f'/assets/img/storie/scaccianuvole-poster-{lang}.jpg', og_type='article')
 
 
 # --- Versioni attuali: solo ciò che è pronto ---
