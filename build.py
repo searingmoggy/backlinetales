@@ -1,9 +1,13 @@
 # Genera le pagine statiche di Backline Tales (IT + EN) da un'unica fonte.
 # Uso: python3 build.py   (scrive i file .html accanto a questo script)
-import os, html
+import os, html, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-NOINDEX = True  # metti False quando il sito è pronto per i motori di ricerca
+NOINDEX = True
+
+def _v(rel):
+    # versione del file nell'indirizzo, così il browser scarica sempre l'ultima
+    return hashlib.sha256(open(os.path.join(ROOT, rel), 'rb').read()).hexdigest()[:10]  # metti False quando il sito è pronto per i motori di ricerca
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -61,7 +65,7 @@ def page(key, lang, title, desc, body):
 <link rel="alternate" hreflang="en" href="https://backlinetales.org{p['en']}">
 <link rel="canonical" href="https://backlinetales.org{p[lang]}">
 {FONTS}
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={_v('assets/style.css')}">
 </head>
 <body>
 <a class="skip" href="#contenuto">{t['skip']}</a>
@@ -86,7 +90,7 @@ def page(key, lang, title, desc, body):
 <small>{t['footer']}</small>
 </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v={_v('assets/site.js')}" defer></script>
 </body>
 </html>
 '''
