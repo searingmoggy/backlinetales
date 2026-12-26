@@ -12,25 +12,36 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
 # Coppie di pagine equivalenti nelle due lingue
 PAGES = {
     'home':    {'it': '/', 'en': '/en/'},
+    'welcome': {'it': '/benvenute', 'en': '/en/welcome'},
     'about':   {'it': '/chi-sono', 'en': '/en/about'},
     'tools':   {'it': '/attrezzi', 'en': '/en/tools'},
     'paletta': {'it': '/storie/paletta-spezzata', 'en': '/en/stories/broken-headstock'},
 }
 FILES = {
     'home': {'it': 'index.html', 'en': 'en/index.html'},
+    'welcome': {'it': 'benvenute.html', 'en': 'en/welcome.html'},
     'about': {'it': 'chi-sono.html', 'en': 'en/about.html'},
     'tools': {'it': 'attrezzi.html', 'en': 'en/tools.html'},
     'paletta': {'it': 'storie/paletta-spezzata.html', 'en': 'en/stories/broken-headstock.html'},
 }
 
 T = {
- 'it': dict(stories='Storie', about='Chi sono', tools='Attrezzi', contact='Contatti', skip='Vai al contenuto',
+ 'it': dict(stories='Storie', about='Chi sono', tools='Attrezzi', contact='Contatti', welcome='Benvenute', skip='Vai al contenuto',
             tagline='Riparazioni, modifiche e piccoli miracoli raccontati da dietro il palco.',
-            footer='[email] · [Instagram] · [LinkedIn] · Firenze', soon='In arrivo'),
- 'en': dict(stories='Stories', about='About', tools='Tools', contact='Contact', skip='Skip to content',
+            footer='© 2026 Vincenzo Zingaro · Firenze', soon='In arrivo', badges='Da questa parte'),
+ 'en': dict(stories='Stories', about='About', tools='Tools', contact='Contact', welcome='Welcome', skip='Skip to content',
             tagline='Repairs, mods and small miracles, told from behind the stage.',
-            footer='[email] · [Instagram] · [LinkedIn] · Florence', soon='Coming soon'),
+            footer='© 2026 Vincenzo Zingaro · Florence', soon='Coming soon', badges='On this side'),
 }
+
+# Sezioni pronte per essere online. Quello che è False resta qui come bozza ma non viene pubblicato.
+READY = dict(tools=False, contacts=False, pass_photos=False, portrait=False)
+
+BADGES = [
+    ("Everyone’s Welcome", 'https://everyoneiswelcome.club/'),
+    ('Palestinian Youth Movement', 'https://www.palestinianyouthmovement.com/'),
+    ('Non Una Di Meno', 'https://nonunadimeno.wordpress.com/'),
+]
 
 ONDA = '<svg class="onda" viewBox="0 0 300 16" aria-hidden="true"><path d="M4 10 Q 40 2 76 10 T 148 10 T 220 10 T 296 8" fill="none" stroke="#B4442F" stroke-width="5" stroke-linecap="round"/></svg>'
 
@@ -58,9 +69,10 @@ def page(key, lang, title, desc, body):
 <a class="logo" href="{PAGES['home'][lang]}">Backline <em>Tales</em></a>
 <nav class="nav" aria-label="{'Menu principale' if lang=='it' else 'Main menu'}">
 {nav('home', t['stories'])}
+{nav('welcome', t['welcome'])}
 {nav('about', t['about'])}
-{nav('tools', t['tools'])}
-{nav('about', t['contact'], '#contatti')}
+{nav('tools', t['tools']) if READY['tools'] else ''}
+{nav('about', t['contact'], '#contatti') if READY['contacts'] else ''}
 <span class="lang" role="group" aria-label="Lingua / Language"><a href="{p['it']}" hreflang="it" lang="it"{' aria-current="true"' if lang=='it' else ''}>IT</a><a href="{p['en']}" hreflang="en" lang="en"{' aria-current="true"' if lang=='en' else ''}>EN</a></span>
 </nav>
 </header>
@@ -70,6 +82,7 @@ def page(key, lang, title, desc, body):
 <footer>
 <div class="wrap">
 <a class="logo" href="{PAGES['home'][lang]}">Backline <em>Tales</em></a>
+<ul class="badges" aria-label="{t['badges']}">{''.join(f'<li><a href="{u}" target="_blank" rel="noopener">{html.escape(n)}</a></li>' for n, u in BADGES)}</ul>
 <small>{t['footer']}</small>
 </div>
 </footer>
@@ -83,7 +96,7 @@ STORIE = [
   dict(id='paletta', tour='ar', artist='Arisa', tourname={'it':'Tour estivo 2026','en':'Summer tour 2026'}, pass_='',
        kind={'it':'Riparazioni','en':'Repairs'}, title={'it':'La paletta che si era spezzata','en':'The headstock that snapped'},
        dek={'it':'Una chitarra classica, una paletta in due pezzi e un po’ di pazienza per rimetterla insieme.','en':'A classical guitar, a headstock in two pieces and some patience to put it back together.'},
-       skills={'it':'liuteria, incollaggi','en':'luthiery, glue repairs'}, published=True),
+       skills={'it':'liuteria, incollaggi','en':'luthiery, glue repairs'}, published=False),
   dict(id='lauro', tour='al', artist='Achille Lauro', tourname={'it':'Palazzetti 2026','en':'Arena tour 2026'}, pass_='pist',
        kind={'it':'Diagnosi','en':'Troubleshooting'}, title={'it':'Il componente che non meritava fiducia','en':'The part that couldn’t be trusted'},
        dek={'it':'Un Audix T50K che si è rivelato inaffidabile, e come ne sono venuto a capo.','en':'An Audix T50K that proved unreliable, and how I sorted it out.'},
@@ -125,9 +138,10 @@ def appeso(lang, colore, artist, tour, quante, img):
             f'<span class="foto-pass"><!-- {img} -->{"Foto del pass" if lang=="it" else "Pass photo"}</span>'
             f'<span class="kicker">{artist}</span><span class="tour">{tour}</span><span class="quante">{quante}</span></a>')
 
-def home(lang):
+def home_completa(lang):
+    # Versione con hero, storie e collezione dei pass: si riattiva quando le storie sono pronte
     it = lang == 'it'
-    cards = ''.join(card(s, lang) for s in STORIE[1:])
+    cards =''.join(card(s, lang) for s in STORIE[1:])
     body = f'''<section class="wrap mast">
 <h1>Backline <em class="tales">Tales</em></h1>
 {ONDA}
@@ -160,9 +174,9 @@ def home(lang):
 <div class="wrap row">
 <div class="ritratto"><!-- assets/img/andrea.jpg -->{'Foto' if it else 'Photo'}</div>
 <div>
-<h2>{'Ciao, sono Andrea.' if it else 'Hi, I’m Andrea.'}</h2>
+<h2>{'Ciao, sono Vincenzo.' if it else 'Hi, I’m Vincenzo.'}</h2>
 <p>{'Faccio il backliner: accordo, sistemo, ripristino e, quando serve, invento. Qui racconto cosa succede agli strumenti quando sono in viaggio, e metto a disposizione quello che ho costruito per lavorare meglio.' if it else 'I’m a backliner: I tune, fix, restore and, when needed, invent. Here I tell what happens to instruments on the road, and I share what I’ve built to do the job better.'}</p>
-<div class="bottoni"><a class="btn" href="{PAGES['about'][lang]}">{'Il mio profilo' if it else 'About me'}</a><a class="btn ghost" href="{PAGES['tools'][lang]}">{'Strumenti per colleghi' if it else 'Tools for colleagues'}</a></div>
+<div class="bottoni"><a class="btn" href="{PAGES['about'][lang]}">{'Il mio profilo' if it else 'About me'}</a><a class="btn ghost" href="{PAGES['tools'][lang]}">{'Strumenti per le colleghe' if it else 'Tools for colleagues'}</a></div>
 </div>
 </div>
 </section>'''
@@ -181,7 +195,7 @@ def paletta(lang):
 <h1>{'La paletta che si era <em>spezzata</em>' if it else 'The headstock that <em>snapped</em>'}</h1>
 {ONDA}
 <p class="dek">{L(s['dek'],lang)}</p>
-<p class="meta">{'di' if it else 'by'} Andrea [{'Cognome' if it else 'Surname'}] · [{'data' if it else 'date'}]</p>
+<p class="meta">{'di' if it else 'by'} Vincenzo Zingaro · [{'data' if it else 'date'}]</p>
 </div>
 <div class="wrap foto-duo">
 <figure><div class="foto"><!-- assets/img/paletta-prima.jpg -->{'Foto: prima' if it else 'Photo: before'}</div><figcaption><strong>{'Prima.' if it else 'Before.'}</strong> [{'Didascalia' if it else 'Caption'}]</figcaption></figure>
@@ -212,9 +226,10 @@ def paletta(lang):
 <section class="fascia"><div class="wrap"><h2 style="font-size:36px">{'Altre storie dalla strada' if it else 'More stories from the road'}</h2><div class="altre">{altre}</div></div></section>'''
     return page('paletta', lang, f"{L(s['title'],lang)} — Backline Tales", L(s['dek'],lang), body)
 
-def about(lang):
+def about_completa(lang):
+    # Versione con pass filtrabili, "Come lavoro" e contatti: si riattiva quando i contenuti sono pronti
     it = lang == 'it'
-    tours = [('tutti', 'Tutti' if it else 'All', 'i tour' if it else 'tours', '', False),
+    tours =[('tutti', 'Tutti' if it else 'All', 'i tour' if it else 'tours', '', False),
              ('bb','Bandabardò','Fandango Tour 2025','giallo', True),
              ('al','Achille Lauro',L(STORIE[1]['tourname'],lang),'pist', True),
              ('ar','Arisa',L(STORIE[0]['tourname'],lang),'oro', True),
@@ -230,7 +245,7 @@ def about(lang):
 <div class="foto-tonda"><div class="ritratto"><!-- assets/img/andrea.jpg -->{'Ritratto' if it else 'Portrait'}</div><span class="badge">{'Saldatore sempre in borsa' if it else 'Soldering iron always packed'}</span></div>
 <div>
 <p class="kicker">{'Chi sono' if it else 'About'}</p>
-<h1>Andrea <em>[{'Cognome' if it else 'Surname'}]</em></h1>
+<h1>Vincenzo <em>Zingaro</em></h1>
 <p class="dek">{'Backliner. Il curriculum, qui, si legge per storie.' if it else 'Backliner. Here, the CV reads as stories.'}</p>
 <p style="font-size:19px;max-width:600px">{'[Due o tre frasi su di te: da quanto lavori in tour, cosa ti piace aggiustare, cosa ti chiedono più spesso. Base a Firenze, disponibile in Italia e all’estero.]' if it else '[Two or three sentences about you: how long you have toured, what you love fixing, what people ask you most. Based in Florence, available in Italy and abroad.]'}</p>
 <div class="bottoni"><a class="btn" href="#contatti">{'Scrivimi' if it else 'Get in touch'}</a><a class="btn ghost" href="#contatti">{'CV in PDF' if it else 'CV (PDF)'}</a></div>
@@ -258,7 +273,7 @@ def about(lang):
 <p style="font-family:var(--sans);font-size:17px;flex:0 1 auto">[email@backlinetales.org]<br>[{'Telefono' if it else 'Phone'}] · [Instagram] · [LinkedIn]</p>
 </div>
 </section>'''
-    return page('about', lang, ('Chi sono' if it else 'About') + ' — Backline Tales', 'Andrea, backliner: il curriculum raccontato per storie.' if it else 'Andrea, backliner: a CV told through stories.', body)
+    return page('about', lang, ('Chi sono' if it else 'About') + ' — Backline Tales', 'Vincenzo Zingaro, backliner: il curriculum raccontato per storie.' if it else 'Vincenzo Zingaro, backliner: a CV told through stories.', body)
 
 def tools(lang):
     it = lang == 'it'
@@ -272,7 +287,7 @@ def tools(lang):
     filtri = [('tutti','Tutti' if it else 'All'),('software','Software'),('modello','Modelli' if it else 'Templates'),('guida','Guide' if it else 'Guides')]
     body = f'''<div class="wrap">
 <section class="att-hero">
-<p class="kicker">{'Per colleghe e colleghi · prendete pure' if it else 'For fellow techs · help yourselves'}</p>
+<p class="kicker">{'Per le colleghe · prendete pure' if it else 'For fellow techs · help yourselves'}</p>
 <h1>{'Cassetta degli <em>attrezzi</em>' if it else 'The <em>toolbox</em>'}</h1>
 <p style="font-size:20px;max-width:640px;margin:18px 0 0">{'Software, modelli e guide nati per risolvere problemi veri durante il tour. Prendi, usa, adatta: e se migliori qualcosa, raccontamelo.' if it else 'Software, templates and guides born from real problems on tour. Take them, use them, adapt them, and if you improve something, tell me.'}</p>
 </section>
@@ -281,6 +296,93 @@ def tools(lang):
 <div class="cta"><p>{'Hai un attrezzo da proporre o una correzione da segnalare?' if it else 'Got a tool to suggest or a fix to report?'}</p><a class="btn" href="{PAGES['about'][lang]}#contatti">{'Scrivimi' if it else 'Get in touch'}</a></div>
 </div>'''
     return page('tools', lang, ('Cassetta degli attrezzi' if it else 'Toolbox') + ' — Backline Tales', 'Strumenti per backliner: software, modelli e guide.' if it else 'Tools for backline techs: software, templates and guides.', body)
+
+# --- Versioni attuali: solo ciò che è pronto ---
+
+def home(lang):
+    it = lang == 'it'
+    pronte = [s for s in STORIE if s['published']]
+    if pronte:
+        storie = f'<div class="grid">{"".join(card(s, lang) for s in pronte)}</div>'
+    else:
+        storie = f'<p class="attesa">{"Le prime storie sono in preparazione. Torna a trovarmi presto." if it else "The first stories are on their way. Come back soon."}</p>'
+    tools_btn = f'<a class="btn ghost" href="{PAGES["tools"][lang]}">{"Strumenti per le colleghe" if it else "Tools for fellow techs"}</a>' if READY['tools'] else ''
+    body = f'''<section class="wrap mast">
+<h1>Backline <em class="tales">Tales</em></h1>
+{ONDA}
+<p class="dek">{T[lang]['tagline']}</p>
+<div class="sticker" aria-hidden="true">{'Fresco di saldatura' if it else 'Freshly soldered'}</div>
+<p class="inizia"><a href="{PAGES['welcome'][lang]}">{'Nuova da queste parti? Inizia da qui' if it else 'New around here? Start here'} →</a></p>
+</section>
+<section class="wrap sezione">
+<h2>{'Storie dalla strada' if it else 'Stories from the road'} <em>{'e qualcuna dal banco di casa' if it else 'and a few from the home bench'}</em></h2>
+{storie}
+</section>
+<section class="fascia">
+<div class="wrap">
+<h2>{'Ciao, sono Vincenzo.' if it else 'Hi, I’m Vincenzo.'}</h2>
+<p>{'Faccio il backliner: accordo, sistemo, ripristino e, quando serve, invento. Qui raccolgo quello che succede agli strumenti quando sono in viaggio, e quello che succede a me mentre faccio questo lavoro meraviglioso.' if it else 'I’m a backliner: I tune, fix, restore and, when needed, invent. Here I collect what happens to instruments on the road, and what happens to me while doing this wonderful job.'}</p>
+<div class="bottoni"><a class="btn" href="{PAGES['welcome'][lang]}">{'Perché questo blog' if it else 'Why this blog'}</a><a class="btn ghost" href="{PAGES['about'][lang]}">{'Chi sono' if it else 'About me'}</a>{tools_btn}</div>
+</div>
+</section>'''
+    return page('home', lang, 'Backline Tales', T[lang]['tagline'], body)
+
+def welcome(lang):
+    it = lang == 'it'
+    if it:
+        testo = '''<p>Sui palchi d’Italia, d’Europa e del mondo ci sono colleghe infinitamente più esperte e geniali di me. Per questo Backline Tales non ha niente da insegnare a nessuna: non perseguirà mai alcun intento «pedagogico», né quello di diffondere «best practice» di alcun genere.</p>
+<p>Questo spazio nasce solo come un <strong>raccoglitore aperto</strong>: un posto dove salvare quello che mi succede mentre faccio questo lavoro meraviglioso. E dove, nei giorni in cui la memoria non mi aiuterà più, potrò tornare per dire «wow!», pensando alle cose straordinarie che avrò avuto la fortuna di vivere e di condividere.</p>
+<p>Vorrei che fosse anche un luogo di auto-emancipazione, aiuto reciproco, confronto e condivisione tra colleghe. Un luogo sicuro in cui scambiarci idee, progetti e visioni, traendone tutte continui benefici.</p>'''
+        regole_t = 'Per questo, qui:'
+        regole = ['usiamo il <strong>femminile sovraesteso</strong>, al posto del maschile o dello schwa;',
+                  'non ci sono contenuti su Patreon o su altre piattaforme, non esiste una newsletter e non verranno mai inviate email promozionali;',
+                  'quello che trovi può sempre essere usato liberamente, a patto di riconoscere la proprietà intellettuale degli strumenti messi a disposizione.']
+        chiusa = 'In ultimo, ma non meno importante: questo spazio combatterà senza esitazione qualsiasi forma di fascismo, discriminazione, prevaricazione, opportunismo e ghettizzazione.'
+        intro = 'Cercherò in tutti i modi di renderlo un posto inclusivo e refrattario alla monetizzazione.'
+    else:
+        testo = '''<p>On stages across Italy, Europe and the world there are fellow techs who are infinitely more skilled and brilliant than I am. That is why Backline Tales has nothing to teach anyone: it will never have any “educational” aim, nor will it push “best practices” of any kind.</p>
+<p>This space was born simply as an <strong>open binder</strong>: a place to keep what happens to me while I do this wonderful job. And a place to come back to, on the days when my memory no longer helps, to say “wow!” thinking of the extraordinary things I will have been lucky enough to live and share.</p>
+<p>I would also like it to be a place of self-emancipation, mutual help, exchange and sharing among colleagues. A safe place to swap ideas, projects and visions, with everyone gaining from it, always.</p>'''
+        regole_t = 'That is why, here:'
+        regole = ['the Italian pages use the <strong>generic feminine</strong>, instead of the masculine or the schwa;',
+                  'there is no content on Patreon or other platforms, there is no newsletter and no promotional emails will ever be sent;',
+                  'whatever you find can always be used freely, as long as you credit the intellectual property of the tools shared here.']
+        chiusa = 'Last but not least: this space will fight, without hesitation, every form of fascism, discrimination, abuse of power, opportunism and ghettoisation.'
+        intro = 'I will do everything I can to keep it inclusive and immune to monetisation.'
+    body = f'''<article>
+<div class="art-head">
+<p class="kicker">{'Prima di tutto' if it else 'First things first'}</p>
+<h1>{'Benvenute' if it else 'Welcome'}</h1>
+{ONDA}
+</div>
+<div class="wrap manifesto">
+<div class="testo">{testo}</div>
+<div class="regole">
+<p>{intro}</p>
+<p><strong>{regole_t}</strong></p>
+<ul>{''.join(f'<li>{r}</li>' for r in regole)}</ul>
+</div>
+<p class="firma">— Vincenzo</p>
+</div>
+</article>
+<section class="fascia chiusa"><div class="wrap"><p>{chiusa}</p></div></section>'''
+    return page('welcome', lang, ('Benvenute' if it else 'Welcome') + ' — Backline Tales',
+                'Perché esiste Backline Tales: un raccoglitore aperto, senza intenti pedagogici né monetizzazione.' if it else 'Why Backline Tales exists: an open binder, with no teaching aims and no monetisation.', body)
+
+def about(lang):
+    it = lang == 'it'
+    chips = (['Liuteria e incollaggi','Riparazione di strumenti elettrificati','Modifiche su chitarre','Diagnosi di guasti','Elettronica dei pedali','Logistica del backline','Strumenti digitali per il palco'] if it else
+             ['Luthiery and glue repairs','Electric instrument repair','Guitar mods','Troubleshooting','Pedal electronics','Backline logistics','Digital stage tools'])
+    body = f'''<section class="wrap profilo">
+<p class="kicker">{'Chi sono' if it else 'About'}</p>
+<h1>Vincenzo <em>Zingaro</em></h1>
+<p class="dek">{'Backliner. Il curriculum, qui, si legge per storie.' if it else 'Backliner. Here, the CV reads as stories.'}</p>
+<p style="font-size:19px;max-width:640px">{'Man mano che pubblico le storie, in questa pagina comparirà il mio percorso, tour per tour, attraverso quello che mi è successo.' if it else 'As I publish the stories, this page will show my path, tour by tour, through what happened to me.'}</p>
+<h2 style="font-size:42px;margin-top:48px">{'Cosa so fare' if it else 'What I do'}</h2>
+<ul class="chips">{''.join(f'<li>{c}</li>' for c in chips)}</ul>
+<p style="margin-top:40px"><a class="btn ghost" href="{PAGES['welcome'][lang]}">{'Perché questo blog' if it else 'Why this blog'} →</a></p>
+</section>'''
+    return page('about', lang, ('Chi sono' if it else 'About') + ' — Backline Tales', 'Vincenzo Zingaro, backliner: il curriculum raccontato per storie.' if it else 'Vincenzo Zingaro, backliner: a CV told through stories.', body)
 
 def notfound():
     body = '''<section class="wrap mast" style="padding-bottom:96px">
@@ -294,10 +396,16 @@ def write(rel, content):
     path = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8').write(content)
 
+def remove(rel):
+    path = os.path.join(ROOT, rel)
+    if os.path.exists(path): os.remove(path)
+
 for lang in ('it', 'en'):
     write(FILES['home'][lang], home(lang))
+    write(FILES['welcome'][lang], welcome(lang))
     write(FILES['about'][lang], about(lang))
-    write(FILES['tools'][lang], tools(lang))
-    write(FILES['paletta'][lang], paletta(lang))
+    # Pagine pubblicate solo quando sono pronte; altrimenti il file viene tolto dal sito
+    (write(FILES['tools'][lang], tools(lang)) if READY['tools'] else remove(FILES['tools'][lang]))
+    (write(FILES['paletta'][lang], paletta(lang)) if STORIE[0]['published'] else remove(FILES['paletta'][lang]))
 write('404.html', notfound())
 print('OK')

@@ -1,6 +1,6 @@
 # Backline Tales
 
-Sito personale di Andrea, backliner: storie di riparazioni, modifiche e progetti dai tour, in italiano e in inglese.
+Sito personale di Vincenzo Zingaro, backliner: storie di riparazioni, modifiche e progetti dai tour, in italiano e in inglese.
 
 ## Struttura
 
