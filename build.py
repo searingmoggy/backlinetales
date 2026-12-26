@@ -334,44 +334,45 @@ def home(lang):
 def welcome(lang):
     it = lang == 'it'
     if it:
-        testo = '''<p>Sui palchi d’Italia, d’Europa e del mondo ci sono colleghe infinitamente più esperte e geniali di me. Per questo Backline Tales non ha niente da insegnare a nessuna: non perseguirà mai alcun intento «pedagogico», né quello di diffondere «best practice» di alcun genere.</p>
-<p>Questo spazio nasce solo come un <strong>raccoglitore aperto</strong>: un posto dove salvare quello che mi succede mentre faccio questo lavoro meraviglioso. E dove, nei giorni in cui la memoria non mi aiuterà più, potrò tornare per dire «wow!», pensando alle cose straordinarie che avrò avuto la fortuna di vivere e di condividere.</p>
-<p>Vorrei che fosse anche un luogo di auto-emancipazione, aiuto reciproco, confronto e condivisione tra colleghe. Un luogo sicuro in cui scambiarci idee, progetti e visioni, traendone tutte continui benefici.</p>'''
-        regole_t = 'Per questo, qui:'
-        regole = ['usiamo il <strong>femminile sovraesteso</strong>, al posto del maschile o dello schwa;',
-                  'non ci sono contenuti su Patreon o su altre piattaforme, non esiste una newsletter e non verranno mai inviate email promozionali;',
-                  'quello che trovi può sempre essere usato liberamente, a patto di riconoscere la proprietà intellettuale degli strumenti messi a disposizione.']
-        chiusa = 'In ultimo, ma non meno importante: questo spazio combatterà senza esitazione qualsiasi forma di fascismo, discriminazione, prevaricazione, opportunismo e ghettizzazione.'
-        intro = 'Cercherò in tutti i modi di renderlo un posto inclusivo e refrattario alla monetizzazione.'
+        kicker = 'Prima di tutto, mettiamoci d’accordo'
+        testo = '''<p>Partiamo dalle cose ovvie, che sono sempre le più sottovalutate: là fuori, sui palchi d’Italia, d’Europa e del mondo, ci sono colleghe infinitamente più esperte e geniali di me. Gente che risolve con un cacciavite e un pezzo di nastro americano problemi che io affronterei con un trattato in tre volumi. Quindi no: qui non si insegna niente a nessuna. Niente cattedre, niente lavagne, niente «best practice» calate dall’alto come le tavole della legge.</p>
+<p>Questo posto è un <strong>raccoglitore aperto</strong>, un po’ diario di bordo e un po’ cassetto delle cianfrusaglie: ci finisce dentro quello che mi capita facendo il mestiere più bello del mondo (sì, lo penso davvero, anche alle quattro di notte durante il carico). Serve soprattutto a me, per quando la memoria comincerà a fare cilecca: tornerò qui, sfoglierò e dirò «wow!». Una specie di madeleine proustiana, solo che sa di flussante e di nastro gaffer.</p>
+<p>Però, se già che ci siamo diventa anche un posto dove darci una mano, confrontarci, scambiarci idee, progetti e visioni, emanciparci un po’ da sole e ricavarne tutte qualcosa di buono, be’, tanto meglio. Un luogo sicuro, che di questi tempi non è poco.</p>'''
+        intro = 'Ho provato a renderlo un posto inclusivo e allergico ai soldi. Da qui, il regolamento di condominio:'
+        regole = ['<strong>Si parla al femminile sovraesteso.</strong> Non il maschile «universale», non lo schwa: il femminile, per tutte. Ci si abitua in fretta, ed è comodissimo.',
+                  '<strong>Qui non si vende niente.</strong> Niente Patreon, niente abbonamenti, niente newsletter, niente email promozionali che ti inseguono come i volantini della pizzeria. Mai.',
+                  '<strong>Quello che trovi, prendilo.</strong> Puoi usarlo liberamente, a una sola condizione: riconoscere chi ha fatto cosa. Gratis, sì; anonimo, no.']
+        chiusa = 'E per finire, ma non per importanza: qui dentro fascismo, discriminazione, prevaricazione, opportunismo e ghettizzazione non sono opinioni da rispettare. Sono roba da combattere, senza esitazioni e senza «però».'
+        firma = '— Vincenzo, dal fondo del palco'
     else:
-        testo = '''<p>On stages across Italy, Europe and the world there are fellow techs who are infinitely more skilled and brilliant than I am. That is why Backline Tales has nothing to teach anyone: it will never have any “educational” aim, nor will it push “best practices” of any kind.</p>
-<p>This space was born simply as an <strong>open binder</strong>: a place to keep what happens to me while I do this wonderful job. And a place to come back to, on the days when my memory no longer helps, to say “wow!” thinking of the extraordinary things I will have been lucky enough to live and share.</p>
-<p>I would also like it to be a place of self-emancipation, mutual help, exchange and sharing among colleagues. A safe place to swap ideas, projects and visions, with everyone gaining from it, always.</p>'''
-        regole_t = 'That is why, here:'
-        regole = ['the Italian pages use the <strong>generic feminine</strong>, instead of the masculine or the schwa;',
-                  'there is no content on Patreon or other platforms, there is no newsletter and no promotional emails will ever be sent;',
-                  'whatever you find can always be used freely, as long as you credit the intellectual property of the tools shared here.']
-        chiusa = 'Last but not least: this space will fight, without hesitation, every form of fascism, discrimination, abuse of power, opportunism and ghettoisation.'
-        intro = 'I will do everything I can to keep it inclusive and immune to monetisation.'
+        kicker = 'First things first: a few ground rules'
+        testo = '''<p>Let’s start with the obvious, which is always the most underrated: out there, on stages across Italy, Europe and the world, there are colleagues infinitely more skilled and brilliant than me. People who fix with a screwdriver and a strip of gaffer tape what I would tackle with a three-volume treatise. So no: nobody is teaching anybody anything here. No lecterns, no blackboards, no “best practices” handed down like stone tablets.</p>
+<p>This place is an <strong>open binder</strong>, part logbook and part junk drawer: in goes whatever happens to me while doing the best job in the world (yes, I mean it, even at 4 a.m. during load-out). It is mostly for me, for when my memory starts misfiring: I will come back, leaf through it and go “wow!”. A sort of Proustian madeleine, except it smells of solder flux and gaffer tape.</p>
+<p>But if, while we are at it, it also becomes a place to lend each other a hand, compare notes, swap ideas, projects and visions, emancipate ourselves a little and all get something good out of it, well, so much the better. A safe place, which these days is no small thing.</p>'''
+        intro = 'I have tried to make it inclusive and allergic to money. Hence the house rules:'
+        regole = ['<strong>The Italian pages speak in the generic feminine.</strong> Not the “universal” masculine, not the schwa: the feminine, for everyone. You get used to it fast, and it is very handy.',
+                  '<strong>Nothing is for sale here.</strong> No Patreon, no subscriptions, no newsletter, no promo emails chasing you like pizza flyers. Ever.',
+                  '<strong>Whatever you find, take it.</strong> Use it freely, on one condition: credit who made what. Free, yes; anonymous, no.']
+        chiusa = 'Last but not least: in here, fascism, discrimination, abuse of power, opportunism and ghettoisation are not opinions to be respected. They are things to fight, without hesitation and without “buts”.'
+        firma = '— Vincenzo, from the back of the stage'
     body = f'''<article>
 <div class="art-head">
-<p class="kicker">{'Prima di tutto' if it else 'First things first'}</p>
+<p class="kicker">{kicker}</p>
 <h1>{'Benvenute' if it else 'Welcome'}</h1>
 {ONDA}
 </div>
 <div class="wrap manifesto">
 <div class="testo">{testo}</div>
 <div class="regole">
-<p>{intro}</p>
-<p><strong>{regole_t}</strong></p>
+<p><strong>{intro}</strong></p>
 <ul>{''.join(f'<li>{r}</li>' for r in regole)}</ul>
 </div>
-<p class="firma">— Vincenzo</p>
+<p class="firma">{firma}</p>
 </div>
 </article>
 <section class="fascia chiusa"><div class="wrap"><p>{chiusa}</p></div></section>'''
     return page('welcome', lang, ('Benvenute' if it else 'Welcome') + ' — Backline Tales',
-                'Perché esiste Backline Tales: un raccoglitore aperto, senza intenti pedagogici né monetizzazione.' if it else 'Why Backline Tales exists: an open binder, with no teaching aims and no monetisation.', body)
+                'Perché esiste Backline Tales: un raccoglitore aperto, senza cattedre né monetizzazione.' if it else 'Why Backline Tales exists: an open binder, with no lecterns and no monetisation.', body)
 
 def about(lang):
     it = lang == 'it'
