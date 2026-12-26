@@ -338,7 +338,7 @@ def scaccianuvole(lang):
     c = SCAC[lang]
     v = VIDEO_SCAC[lang]
     video = (f'<h2>{c["video_t"]}</h2><div class="video"><video controls playsinline preload="none" poster="/assets/img/storie/scaccianuvole-poster-{lang}.jpg" data-hls="{v}" title="{c["plain"]}"></video></div><p class="nota-video">{c["video_note"]} {c["music"]}</p>'
-             '<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>'
+             '<script src="/assets/hls.min.js" defer></script>'
              '<script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll("video[data-hls]").forEach(function(v){var u=v.dataset.hls;if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=u}else if(window.Hls&&Hls.isSupported()){var h=new Hls();h.loadSource(u);h.attachMedia(v)}})})</script>') if v else ''
     rows = ''.join(f'<tr><th scope="row">{k}</th><td>{val}</td></tr>' for k, val in c['rows'])
     body = f'''<article>
