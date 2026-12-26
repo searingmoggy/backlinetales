@@ -204,5 +204,6 @@ aside.lato{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:36p
 
 /* Footer: badge */
 .badges{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.badges a{display:inline-block;border:1.5px solid var(--panna);border-radius:999px;padding:6px 14px;font-family:var(--sans);font-size:13px;text-decoration:none}
-.badges a:hover{background:var(--taxi);border-color:var(--taxi);color:var(--ink)}
+.badges a{display:flex;align-items:center;height:56px;padding:8px 12px;background:#fff;border:2px solid #fff;border-radius:12px}
+.badges a:hover,.badges a:focus-visible{border-color:var(--taxi)}
+.badges img{height:40px;width:auto;display:block}

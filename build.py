@@ -38,9 +38,9 @@ T = {
 READY = dict(tools=False, contacts=False, pass_photos=False, portrait=False)
 
 BADGES = [
-    ("Everyone’s Welcome", 'https://everyoneiswelcome.club/'),
-    ('Palestinian Youth Movement', 'https://www.palestinianyouthmovement.com/'),
-    ('Non Una Di Meno', 'https://nonunadimeno.wordpress.com/'),
+    ("Everyone’s Welcome", 'https://everyoneiswelcome.club/', '/assets/img/badges/everyone-is-welcome.svg'),
+    ('Palestinian Youth Movement', 'https://www.palestinianyouthmovement.com/', '/assets/img/badges/palestinian-youth-movement.png'),
+    ('Non Una Di Meno', 'https://nonunadimeno.wordpress.com/', '/assets/img/badges/non-una-di-meno.png'),
 ]
 
 ONDA = '<svg class="onda" viewBox="0 0 300 16" aria-hidden="true"><path d="M4 10 Q 40 2 76 10 T 148 10 T 220 10 T 296 8" fill="none" stroke="#B4442F" stroke-width="5" stroke-linecap="round"/></svg>'
@@ -82,7 +82,7 @@ def page(key, lang, title, desc, body):
 <footer>
 <div class="wrap">
 <a class="logo" href="{PAGES['home'][lang]}">Backline <em>Tales</em></a>
-<ul class="badges" aria-label="{t['badges']}">{''.join(f'<li><a href="{u}" target="_blank" rel="noopener">{html.escape(n)}</a></li>' for n, u in BADGES)}</ul>
+<ul class="badges" aria-label="{t['badges']}">{''.join(f'<li><a href="{u}" target="_blank" rel="noopener"><img src="{img}" alt="{html.escape(n)}" height="40" loading="lazy"></a></li>' for n, u, img in BADGES)}</ul>
 <small>{t['footer']}</small>
 </div>
 </footer>
