@@ -20,6 +20,7 @@ PAGES = {
     'about':   {'it': '/chi-sono', 'en': '/en/about'},
     'tools':   {'it': '/attrezzi', 'en': '/en/tools'},
     'paletta': {'it': '/storie/paletta-spezzata', 'en': '/en/stories/broken-headstock'},
+    'scac': {'it': '/storie/salvando-una-scaccianuvole', 'en': '/en/stories/saving-a-scaccianuvole'},
 }
 FILES = {
     'home': {'it': 'index.html', 'en': 'en/index.html'},
@@ -27,6 +28,7 @@ FILES = {
     'about': {'it': 'chi-sono.html', 'en': 'en/about.html'},
     'tools': {'it': 'attrezzi.html', 'en': 'en/tools.html'},
     'paletta': {'it': 'storie/paletta-spezzata.html', 'en': 'en/stories/broken-headstock.html'},
+    'scac': {'it': 'storie/salvando-una-scaccianuvole.html', 'en': 'en/stories/saving-a-scaccianuvole.html'},
 }
 
 T = {
@@ -97,6 +99,10 @@ def page(key, lang, title, desc, body):
 
 # --- Dati delle storie (una sola fonte per home e profilo) ---
 STORIE = [
+  dict(id='scac', tour='bb', artist='Bandabardò', tourname={'it':'Fandango Summer Tour 2025','en':'Fandango Summer Tour 2025'}, pass_='giallo',
+       kind={'it':'Riparazioni · Video','en':'Repairs · Video'}, title={'it':'Salvando una Scaccianuvole','en':'Saving a Scaccianuvole'},
+       dek={'it':'Il recupero post-tour della chitarra di Enrico Greppi detto Erriquez: una tavola che cede e un Bridge Doctor.','en':'The post-tour recovery of Erriquez’s guitar: a sinking top and a Bridge Doctor.'},
+       skills={'it':'liuteria, chitarre acustiche','en':'luthiery, acoustic guitars'}, published=True, cover='/assets/img/storie/scaccianuvole.jpg'),
   dict(id='paletta', tour='ar', artist='Arisa', tourname={'it':'Tour estivo 2026','en':'Summer tour 2026'}, pass_='',
        kind={'it':'Riparazioni','en':'Repairs'}, title={'it':'La paletta che si era spezzata','en':'The headstock that snapped'},
        dek={'it':'Una chitarra classica, una paletta in due pezzi e un po’ di pazienza per rimetterla insieme.','en':'A classical guitar, a headstock in two pieces and some patience to put it back together.'},
@@ -301,13 +307,81 @@ def tools(lang):
 </div>'''
     return page('tools', lang, ('Cassetta degli attrezzi' if it else 'Toolbox') + ' — Backline Tales', 'Strumenti per backliner: software, modelli e guide.' if it else 'Tools for backline techs: software, templates and guides.', body)
 
+# --- Prima storia: Salvando una Scaccianuvole ---
+# Video: quando è online, metti qui l'indirizzo per incorporarlo (YouTube nocookie, Vimeo, Internet Archive...)
+VIDEO_SCAC = {'it': '/video/scaccianuvole/it/index.m3u8', 'en': '/video/scaccianuvole/en/index.m3u8'}
+
+SCAC = {
+ 'it': dict(kicker='Riparazioni · Bandabardò', title='Salvando una <em>Scaccianuvole</em>', plain='Salvando una Scaccianuvole',
+   dek='Il recupero post-tour della chitarra di Enrico Greppi detto Erriquez.',
+   meta='di Vincenzo Zingaro · intervento di gennaio 2026',
+   alt='La Martin JC-16RGTE vista dall’alto: tavola, buca e ponte',
+   video_t='Il video', video_note='Voce e sottotitoli in italiano. Otto minuti, con attrezzi, misure e passaggi in ordine.',
+   desc_t='Di cosa parla',
+   desc=['Questa Martin JC-16RGTE del 2007 era di Erriquez. Oggi è l’unica chitarra acustica che Andrea “Orla” Orlandini usa in tour con la Bandabardò. Dopo l’estate 2025 la tavola si era deformata: sotto la tensione delle corde, il ponte stava sprofondando.',
+         'Nel gennaio 2026 l’ho curata senza aprire la cassa: un foro nel ponte, un sostegno montato all’interno (il JLD Bridge Doctor) e una regolazione a piccoli passi.'],
+   short='In breve', rows=[('Strumento','Martin JC-16RGTE, 2007. Tavola in abete Sitka, fasce e fondo in palissandro indiano'),('Problema','Tavola deformata, ponte che sprofonda'),('Intervento','Installazione di un JLD Bridge Doctor'),('Riposo','Uno o due giorni senza corde'),('Esito','Tavola molto più in piano, ponte sostenuto dall’interno')],
+   tags=['liuteria','chitarre acustiche','Bridge Doctor'], music='Musica: “Driving On Country Roads” di Dagored (freetouse.com).', tour='Fandango Summer Tour 2025', more='Torna alle storie'),
+ 'en': dict(kicker='Repairs · Bandabardò', title='Saving a <em>Scaccianuvole</em>', plain='Saving a Scaccianuvole',
+   dek='The post-tour recovery of a guitar that belonged to Enrico Greppi, known as Erriquez.',
+   meta='by Vincenzo Zingaro · repair from January 2026',
+   alt='The Martin JC-16RGTE seen from above: top, soundhole and bridge',
+   video_t='The video', video_note='English voiceover and subtitles. Eight minutes, with tools, measurements and steps in order.',
+   desc_t='What it is about',
+   desc=['This 2007 Martin JC-16RGTE used to belong to Erriquez. Today it is the only acoustic guitar Andrea “Orla” Orlandini plays on tour with Bandabardò. After the summer of 2025 its top had warped: under the tension of the strings, the bridge was sinking.',
+         'In January 2026 I treated it without opening the body: a hole in the bridge, a support fitted inside (the JLD Bridge Doctor) and a gradual adjustment.'],
+   short='In short', rows=[('Instrument','Martin JC-16RGTE, 2007. Sitka spruce top, East Indian rosewood back and sides'),('Problem','Warped top, sinking bridge'),('Repair','JLD Bridge Doctor installed'),('Rest','One or two days without strings'),('Result','A much flatter top, a bridge supported from inside')],
+   tags=['luthiery','acoustic guitars','Bridge Doctor'], music='Music: “Driving On Country Roads” by Dagored (freetouse.com).', tour='Fandango Summer Tour 2025', more='Back to the stories'),
+}
+
+def scaccianuvole(lang):
+    c = SCAC[lang]
+    v = VIDEO_SCAC[lang]
+    video = (f'<h2>{c["video_t"]}</h2><div class="video"><video controls playsinline preload="none" poster="/assets/img/storie/scaccianuvole-poster-{lang}.jpg" data-hls="{v}" title="{c["plain"]}"></video></div><p class="nota-video">{c["video_note"]} {c["music"]}</p>'
+             '<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>'
+             '<script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll("video[data-hls]").forEach(function(v){var u=v.dataset.hls;if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=u}else if(window.Hls&&Hls.isSupported()){var h=new Hls();h.loadSource(u);h.attachMedia(v)}})})</script>') if v else ''
+    rows = ''.join(f'<tr><th scope="row">{k}</th><td>{val}</td></tr>' for k, val in c['rows'])
+    body = f'''<article>
+<div class="art-head">
+<p class="kicker">{c['kicker']}</p>
+<h1>{c['title']}</h1>
+{ONDA}
+<p class="dek">{c['dek']}</p>
+<p class="meta">{c['meta']}</p>
+</div>
+<div class="wrap"><figure class="copertina"><img src="/assets/img/storie/scaccianuvole.jpg" alt="{c['alt']}" width="900" height="858"></figure></div>
+<div class="wrap art-body">
+<div class="testo">
+<h2 style="margin-top:0">{c['desc_t']}</h2>
+{''.join(f'<p>{p}</p>' for p in c['desc'])}
+{video}
+<p class="fine" aria-hidden="true">✻ ✻ ✻</p>
+<p><a class="btn ghost" href="{PAGES['home'][lang]}">← {c['more']}</a></p>
+</div>
+<aside class="lato">
+<div class="pass-art"><span class="cordino" style="background:#A8C686"></span><span class="clip"></span><span class="foto-pass"><img src="/assets/img/pass/bandabardo-fandango-2025.jpg" alt="Pass Bandabardò, {c['tour']}"></span>
+<p class="kicker" style="margin-top:18px;font-size:12px">Bandabardò</p><p style="margin:2px 0 0;font-style:italic;font-size:18px">{c['tour']}</p></div>
+<div><p class="kicker" style="font-size:13px;margin-bottom:12px">{c['short']}</p>
+<table class="t"><thead><tr><th scope="col" style="width:38%">{'Voce' if lang=='it' else 'Item'}</th><th scope="col" style="width:62%">{'Dettaglio' if lang=='it' else 'Detail'}</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p>{''.join(f'<span class="tag">{t}</span>' for t in c['tags'])}</p>
+</aside>
+</div>
+</article>'''
+    return page('scac', lang, f"{c['plain']} — Backline Tales", c['dek'], body)
+
+
 # --- Versioni attuali: solo ciò che è pronto ---
 
 def home(lang):
     it = lang == 'it'
     pronte = [s for s in STORIE if s['published']]
     if pronte:
-        storie = f'<div class="grid">{"".join(card(s, lang) for s in pronte)}</div>'
+        h = pronte[0]
+        storie = (f'<div class="hero row"><a class="foto-hero" href="{PAGES[h["id"]][lang]}"><img src="{h["cover"]}" alt="" width="900" height="858"><span class="pass {h["pass_"]}"><b>{L(h["artist"],lang)}</b>{L(h["tourname"],lang)}</span></a>'
+                  f'<div><p class="kicker">{"Ultima storia" if it else "Latest story"} · {L(h["kind"],lang)}</p><h2><a href="{PAGES[h["id"]][lang]}" style="text-decoration:none">{L(h["title"],lang)}</a></h2><p class="dek">{L(h["dek"],lang)}</p>'
+                  f'<p><a class="btn" href="{PAGES[h["id"]][lang]}">{"Leggi la storia" if it else "Read the story"} →</a></p></div></div>')
+        if pronte[1:]:
+            storie += f'<div class="grid">{"".join(card(s, lang) for s in pronte[1:])}</div>'
     else:
         storie = f'<p class="attesa">{"Le prime storie sono in preparazione. Torna a trovarmi presto." if it else "The first stories are on their way. Come back soon."}</p>'
     tools_btn = f'<a class="btn ghost" href="{PAGES["tools"][lang]}">{"Strumenti per le colleghe" if it else "Tools for fellow techs"}</a>' if READY['tools'] else ''
@@ -324,8 +398,8 @@ def home(lang):
 </section>
 <section class="wrap sezione">
 <h2>{'La collezione dei pass' if it else 'The pass collection'} <em>{'ogni pass, una storia (o due)' if it else 'one pass, one story (or two)'}</em></h2>
-<p>{'I pass arriveranno insieme alle storie: ognuno aprirà il backstage del suo tour.' if it else 'The passes will arrive with the stories: each one will open the backstage of its tour.'}</p>
-<div class="collezione" aria-hidden="true">{''.join(f'<span class="appeso"><span class="cordino" style="background:{c}"></span><span class="clip"></span><span class="foto-pass"></span></span>' for c in ('#A8C686','#0F5132','#141414'))}</div>
+<p>{'Ogni pass apre il backstage del suo tour. Gli altri arriveranno insieme alle loro storie.' if it else 'Each pass opens the backstage of its tour. The others will arrive with their stories.'}</p>
+<div class="collezione"><a class="appeso" href="{PAGES['scac'][lang]}"><span class="cordino" style="background:#A8C686"></span><span class="clip"></span><span class="foto-pass"><img src="/assets/img/pass/bandabardo-fandango-2025.jpg" alt="Pass Bandabardò, Fandango Summer Tour 2025"></span><span class="kicker">Bandabardò</span><span class="tour">Fandango Summer Tour 2025</span><span class="quante">{'1 storia' if it else '1 story'} →</span></a>{''.join(f'<span class="appeso" aria-hidden="true"><span class="cordino" style="background:{c}"></span><span class="clip"></span><span class="foto-pass"></span></span>' for c in ('#0F5132','#141414'))}</div>
 </section>
 <section class="fascia">
 <div class="wrap">
@@ -414,8 +488,9 @@ for lang in ('it', 'en'):
     write(FILES['home'][lang], home(lang))
     write(FILES['welcome'][lang], welcome(lang))
     write(FILES['about'][lang], about(lang))
+    write(FILES['scac'][lang], scaccianuvole(lang))
     # Pagine pubblicate solo quando sono pronte; altrimenti il file viene tolto dal sito
     (write(FILES['tools'][lang], tools(lang)) if READY['tools'] else remove(FILES['tools'][lang]))
-    (write(FILES['paletta'][lang], paletta(lang)) if STORIE[0]['published'] else remove(FILES['paletta'][lang]))
+    (write(FILES['paletta'][lang], paletta(lang)) if next(x for x in STORIE if x['id']=='paletta')['published'] else remove(FILES['paletta'][lang]))
 write('404.html', notfound())
 print('OK')
