@@ -37,3 +37,25 @@ document.querySelectorAll('.condividi').forEach(function (box) {
     else copia(box.dataset.ok);
   });
 });
+
+// Teaser come file: sul telefono apre il menu di condivisione con il video vero e proprio
+// (così Instagram propone storie e reel, non solo i messaggi).
+document.querySelectorAll('[data-azione="file"]').forEach(function (b) {
+  if (!navigator.canShare) return;
+  try { if (!navigator.canShare({ files: [new File([''], 't.mp4', { type: 'video/mp4' })] })) return; } catch (e) { return; }
+  b.hidden = false;
+  var box = b.closest('.condividi'), esito = box && box.querySelector('.esito'), file = null;
+  b.addEventListener('click', function () {
+    var vai = function (f) {
+      navigator.share({ files: [f], title: box.dataset.title, text: box.dataset.url })
+        .catch(function (e) { if (e && e.name !== 'AbortError' && esito) esito.textContent = e.message; });
+    };
+    if (file) return vai(file);
+    var testo = b.textContent; b.textContent = '…'; b.disabled = true;
+    fetch(b.dataset.file).then(function (r) { return r.blob(); }).then(function (blob) {
+      file = new File([blob], b.dataset.file.split('/').pop(), { type: 'video/mp4' });
+      b.textContent = testo; b.disabled = false;
+      if (esito) esito.textContent = (document.documentElement.lang === 'it') ? 'Teaser pronto: tocca di nuovo per condividerlo.' : 'Teaser ready: tap again to share it.';
+    }).catch(function () { b.textContent = testo; b.disabled = false; });
+  });
+});

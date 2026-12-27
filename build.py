@@ -320,7 +320,7 @@ def tools(lang):
     return page('tools', lang, ('Cassetta degli attrezzi' if it else 'Toolbox') + ' — Backline Tales', 'Strumenti per backliner: software, modelli e guide.' if it else 'Tools for backline techs: software, templates and guides.', body)
 
 
-def condividi(lang, path, titolo):
+def condividi(lang, path, titolo, teaser=None):
     from urllib.parse import quote
     it = lang == 'it'
     url = 'https://backlinetales.org' + path
@@ -335,7 +335,12 @@ def condividi(lang, path, titolo):
             + ''.join(f'<a class="btn ghost" href="{h}" target="_blank" rel="noopener">{n}</a>' for n, h in links) +
             f'<button type="button" class="btn ghost" data-azione="copia">{"Copia link" if it else "Copy link"}</button>'
             f'<button type="button" class="btn ghost" data-azione="nativa" hidden>{"Altro…" if it else "More…"}</button></div>'
-            f'<p class="esito" role="status" aria-live="polite"></p></div>')
+            f'<p class="esito" role="status" aria-live="polite"></p>'
+            + (f'<div class="teaser"><p><strong>{"Il teaser verticale (1 minuto)" if it else "The vertical teaser (1 minute)"}</strong>: '
+               f'{"dal telefono puoi condividerlo direttamente come storia, reel o post." if it else "from your phone you can share it straight as a story, reel or post."}</p>'
+               f'<div class="tasti"><button type="button" class="btn" data-azione="file" data-file="{teaser}" hidden>{"Condividi il teaser" if it else "Share the teaser"}</button>'
+               f'<a class="btn ghost" href="{teaser}" download>{"Scarica il teaser" if it else "Download the teaser"}</a></div></div>' if teaser else '')
+            + '</div>')
 
 # --- Prima storia: Salvando una Scaccianuvole ---
 # Video: quando è online, metti qui l'indirizzo per incorporarlo (YouTube nocookie, Vimeo, Internet Archive...)
@@ -385,7 +390,7 @@ def scaccianuvole(lang):
 <h2 style="margin-top:0">{c['desc_t']}</h2>
 {''.join(f'<p>{p}</p>' for p in c['desc'])}
 {video}
-{condividi(lang, PAGES['scac'][lang], c['plain'])}
+{condividi(lang, PAGES['scac'][lang], c['plain'], f'/video/scaccianuvole/teaser-{lang}.mp4')}
 <p class="fine" aria-hidden="true">✻ ✻ ✻</p>
 <p><a class="btn ghost" href="{PAGES['home'][lang]}">← {c['more']}</a></p>
 </div>
@@ -485,20 +490,89 @@ def welcome(lang):
     return page('welcome', lang, ('Benvenute' if it else 'Welcome') + ' — Backline Tales',
                 'Perché esiste Backline Tales: un raccoglitore aperto, senza cattedre né monetizzazione.' if it else 'Why Backline Tales exists: an open binder, with no lecterns and no monetisation.', body)
 
+BIO = {
+'it': [
+ ('Andria (BT), fine anni ’90', [
+  'Ho circa 13 anni, sono ad Andria (BT) davanti al televisore e con mia sorella ci stiamo ammazzando di “Coloradio” su TMC2. Poi arriva MTV, arriva <em>Supersonic</em> di Enrico Silvestrin, arrivano dei live stratosferici in prima serata e allora basta: voglio suonare anch’io.',
+  'Ora sono al liceo e inizio a prendere lezioni di chitarra, ma interrompo presto perché sono un disastro in matematica (ma “hai voluto fare lo scientifico!”) e, per i miei genitori, risolvere (senza successo) quel disastro diventa una priorità. Allora devo trovare un modo di progredire, perciò cambio campionato e inizio a interessarmi ai primissimi sintetizzatori VST, che nei tardi ’90 - primi 2000 affioravano più o meno gratuitamente: sì, li “suono” con la tastiera del computer e li carico su una versione arcaica di Cubase usando la scheda audio interna del PC (remember “Creative”?).',
+  'Inseguo i Pink Floyd e Björk, ma nel frattempo conosco i Marlene Kuntz e da lì i Sonic Youth, e capisco che rumori, feedback, maltrattamenti liuteristici ed esperimenti vari possono benissimo essere musica. Allora inizio a fare musica fastidiosa con alcune band locali, registro cose in alcuni studi e intanto imparo a saldare, ché sono squattrinato e non mi posso permettere le scatolette della redenzione e dello stupore che vorrei (pedali), quindi provo a imparare a costruirmele.']),
+ ('Firenze', [
+  'Chiaramente, è l’inizio della fine: vado avanti a forza di arrosti finché, come tante mie coetanee del sud, il liceo finisce e ho la possibilità di trasferirmi altrove per l’università. Decido di andare a Firenze, e qui succedono tre cose:',
+  ('ul', ['inizio a suonare con alcune band con cui incido qualcosa di rilevante (Cpt Nice, Combo De La Muerte e Unmade Bed);',
+          'incontro il professor Fabrizio Desideri, allora ordinario, ora emerito di Estetica all’Università di Firenze;',
+          'm’innamoro di persone e cose, inizio a fumare e smetto di farlo (proprio come i componenti dei miei circuiti!) e per tutto il tempo bazzico service audio e backline rental locali, un po’ per crescere, un po’ per sostenermi, un po’ per un grave, sebbene mai diagnosticato, iperattivismo.']),
+  'Con le band va benone: ho la fortuna immensa di conoscere musiciste ed esseri umani straordinari con cui suonare in giro e vedere realtà che non avrei mai immaginato. Ho anche la sfortuna d’incappare in produttori che non dovrebbero esistere e, chiaramente, questo deprime morale, tasche e aspirazioni di tutti.']),
+ ('La domanda sui Radiohead', [
+  'Nel frattempo, però, continuo a chiedermi una cosa davvero triviale: “perché i Radiohead non piacciono a tutti? E perché piacciono a così tante persone?”. Il tentativo di rispondere a quella domanda mi fa scoppiare dinanzi agli occhi Kant, Benjamin e Adorno. Improvvisamente capisco che la musica m’interessa il giusto: capisco che in realtà m’interessa il suono, ma m’interessa anche capire cosa sia, perché esista, come lo si possa classificare, se è “suono” già quella corrente elettrica che passa attraverso i circuiti che assemblo…!',
+  'Sicché, dopo la laurea magistrale, provo a proseguire gli studi concorrendo per un dottorato in filosofia: lo vinco nel 2017 e per tre anni, duri ma splendidi, ho la fortuna sfacciata di lavorare con il professor Desideri alla ricerca di quelle risposte.']),
+ ('Ricercatore (junior) in Estetica', [
+  'Ne viene fuori un libro, da cui, assieme ad altre pubblicazioni e a un altro concorso, vengono fuori tre anni da ricercatore “junior” in Estetica all’Università di Firenze.',
+  'Qui, però, gli interrogativi cambiano, così come i ruoli: devo rispondere a domande che non sono stato io a porre e devo tenere lezione a persone cui non mi sento in grado d’insegnare nulla. Devo prendere parte alle discussioni di tesi che a stento ho il tempo di leggere e dare voti per esami in cui chi parla mi sembra saperne più di me, che in fondo non sono lì per fare nessuna carriera accademica ma solo perché cercavo risposte.']),
+ ('31 dicembre 2024', [
+  'Finiscono i tre anni, è il 31 dicembre del 2024 e la sindrome dell’impostore è ormai, per me, all’ultimo stadio: perciò sono felice di veder scadere il mio contratto di lavoro, e la prima cosa cui penso è “mi piacerebbe riabbracciare gli strumenti musicali”.',
+  'Fortuna sfacciata vuole che un mio amico e collega, Simone Bellomo, mi lasci il suo posto al timone della backline della Bandabardò per il tour del disco appena pubblicato dalla Banda, <em>Fandango</em>. Sarà il primo tour per l’immenso Finaz nella veste anche di frontman, oltre che di chitarrista, e sarà il primo col cuore a pezzi per la perdita di Erriquez, ma nell’estate del 2025 faremo 42 date e quello che avevo visto, intravisto, pensato dei palchi in tour diventerà “conoscenza”.',
+  'Ma nel 2025, grazie a Reality Bites (altra realtà di Firenze), avrò tante altre fortune sfacciate: quella di lavorare per la prima volta con gli adorati Marlene Kuntz, quella di lavorare con gli Almamegretta e quella di lavorare con Alex Wyse e conoscere un chitarrista straordinario: Riccardo “Kosmos” Castelli.']),
+ ('I palazzetti', [
+  'Non ricordo di aver venduto l’anima al diavolo, ma è probabile che l’abbia fatto mentre dormivo. Ad ogni modo, è plausibile che sia questo il motivo per il quale Riccardo mi propone di seguirlo per un tour nei palazzetti, con un piccolissimo problema: è il tour di 13 date, interamente sold out, di Achille Lauro.',
+  'Non ho mai messo piede sul palco di un palazzetto in vita mia, prima di quel momento, e ritengo sia doveroso non farne mistero: “metto in guardia” la produzione e i miei colleghi: Jaco Cecconi, Gianrocco Bruno, Riccardo Marinelli, Marco Ziliani, Edoardo Manzi.',
+  'Queste persone straordinarie, dal primo all’ultimo minuto, mi aiutano, mi insegnano tutto, mi sostengono, sopportano e supportano persino la mia prima esperienza con un crollo nervoso e, di fatto, mi prendono per mano tra i professionisti di questo lavoro.']),
+ ('La girandola', [
+  'Con questo tour inizia una girandola incredibile e, uno dopo l’altro, affronto il primo tour nei palazzetti di Blanco e la sua leg estiva, il tour estivo 2026 e quello nei teatri di Arisa, i primi tre stadi di Achille Lauro (e che stadi: Rimini, l’Olimpico di Roma e il Meazza di San Siro a Milano!) e alcune date del tour di Ermal Meta.',
+  'Nel tempo di riprendere fiato ho deciso di aprire questo spazio, proprio per condividere e non perdere un centimetro di questa montagna russa da cui spero di non scendere mai più.']),
+],
+'en': [
+ ('Andria (BT), late ’90s', [
+  'I am about 13, in Andria (BT), in front of the TV, and my sister and I are binge-watching “Coloradio” on TMC2 until we drop. Then MTV arrives, Enrico Silvestrin’s <em>Supersonic</em> arrives, out-of-this-world live shows arrive in prime time, and that’s it: I want to play too.',
+  'Now I am in high school and I start taking guitar lessons, but I stop soon because I am a disaster at maths (but “you wanted the science lyceum!”) and, for my parents, fixing that disaster (without success) becomes the priority. So I have to find a way to keep going: I switch leagues and get into the very first VST synthesizers, which in the late ’90s and early 2000s were popping up more or less for free. Yes, I “play” them with the computer keyboard and load them into an archaic version of Cubase through the PC’s built-in sound card (remember “Creative”?).',
+  'I chase Pink Floyd and Björk, but meanwhile I discover Marlene Kuntz and, through them, Sonic Youth, and I realise that noise, feedback, instrument abuse and all sorts of experiments can very well be music. So I start making annoying music with a few local bands, I record things in a few studios, and meanwhile I learn to solder, because I am broke and cannot afford the little boxes of redemption and wonder I long for (pedals), so I try to learn to build them myself.']),
+ ('Florence', [
+  'Obviously, it is the beginning of the end: I keep going on burnt-out circuits until, like so many people my age from the south, high school ends and I get the chance to move away for university. I choose Florence, and three things happen here:',
+  ('ul', ['I start playing with a few bands and record something worthwhile with them (Cpt Nice, Combo De La Muerte and Unmade Bed);',
+          'I meet Professor Fabrizio Desideri, then full professor, now emeritus, of Aesthetics at the University of Florence;',
+          'I fall in love with people and things, I start smoking and I quit (just like the components in my circuits!), and all the while I hang around local audio rental and backline companies, partly to grow, partly to support myself, partly because of a severe, though never diagnosed, hyperactivity.']),
+  'Things go great with the bands: I have the immense luck of meeting extraordinary musicians and human beings, playing around with them and seeing worlds I would never have imagined. I also have the misfortune of running into producers who should not exist and, obviously, that drags down everyone’s morale, wallets and ambitions.']),
+ ('The Radiohead question', [
+  'Meanwhile, though, I keep asking myself a truly trivial question: “why doesn’t everyone like Radiohead? And why do so many people like them?”. Trying to answer it makes Kant, Benjamin and Adorno explode before my eyes. Suddenly I understand that music interests me only so much: what really interests me is sound, but I also want to understand what it is, why it exists, how it can be classified, whether the electric current running through the circuits I put together is already “sound”…!',
+  'So, after my master’s degree, I try to carry on studying and apply for a PhD in philosophy: I win a place in 2017 and, for three hard but wonderful years, I have the shameless luck of working with Professor Desideri in search of those answers.']),
+ ('Junior researcher in Aesthetics', [
+  'A book comes out of it and, together with other publications and another competition, three years as a “junior” researcher in Aesthetics at the University of Florence.',
+  'Here, though, the questions change, and so do the roles: I have to answer questions I did not ask, and teach people I do not feel able to teach anything. I have to take part in thesis defences I barely have time to read and grade exams where the person speaking seems to know more than I do. And deep down I am not there to build an academic career, only because I was looking for answers.']),
+ ('31 December 2024', [
+  'The three years end, it is 31 December 2024 and my impostor syndrome is in its final stage, so I am happy to see my contract expire, and the first thing I think is “I would love to get my hands back on musical instruments”.',
+  'As shameless luck would have it, a friend and colleague of mine, Simone Bellomo, hands me his place at the helm of Bandabardò’s backline for the tour of the band’s new album, <em>Fandango</em>. It will be the first tour with the immense Finaz as frontman as well as guitarist, and the first with a broken heart after losing Erriquez, but in the summer of 2025 we will play 42 shows, and what I had seen, glimpsed and imagined about touring stages will become “knowledge”.',
+  'And in 2025, thanks to Reality Bites (another Florence company), I will have plenty of other shameless luck: working for the first time with the beloved Marlene Kuntz, working with Almamegretta, and working with Alex Wyse and meeting an extraordinary guitarist, Riccardo “Kosmos” Castelli.']),
+ ('The arenas', [
+  'I do not remember selling my soul to the devil, but I probably did it in my sleep. Anyway, that may well be why Riccardo asks me to follow him on an arena tour, with one tiny problem: it is Achille Lauro’s 13-date tour, completely sold out.',
+  'Until that moment I had never set foot on an arena stage in my life, and I feel it is only right not to hide it: I “warn” the production and my colleagues: Jaco Cecconi, Gianrocco Bruno, Riccardo Marinelli, Marco Ziliani, Edoardo Manzi.',
+  'These extraordinary people, from the first minute to the last, help me, teach me everything, back me up, bear with me and stand by me even through my first experience of a nervous breakdown and, in fact, take me by the hand among the professionals of this job.']),
+ ('The merry-go-round', [
+  'That tour starts an incredible merry-go-round and, one after another, I take on Blanco’s first arena tour and its summer leg, Arisa’s 2026 summer tour and her theatre tour, Achille Lauro’s first three stadiums (and what stadiums: Rimini, the Stadio Olimpico in Rome and San Siro’s Meazza in Milan!) and a few shows of Ermal Meta’s tour.',
+  'While catching my breath, I decided to open this space, precisely to share and not lose a single inch of this rollercoaster, which I hope I never have to get off.']),
+]}
+
 def about(lang):
     it = lang == 'it'
+    def blocco(x):
+        if isinstance(x, tuple): return '<ul class="elenco">' + ''.join(f'<li>{i}</li>' for i in x[1]) + '</ul>'
+        return f'<p>{x}</p>'
+    capitoli = ''.join(f'<section class="capitolo"><p class="kicker">{t}</p>{"".join(blocco(x) for x in ps)}</section>' for t, ps in BIO[lang])
     chips = (['Liuteria e incollaggi','Riparazione di strumenti elettrificati','Modifiche su chitarre','Diagnosi di guasti','Elettronica dei pedali','Logistica del backline','Strumenti digitali per il palco'] if it else
              ['Luthiery and glue repairs','Electric instrument repair','Guitar mods','Troubleshooting','Pedal electronics','Backline logistics','Digital stage tools'])
-    body = f'''<section class="wrap profilo">
-<p class="kicker">{'Chi sono' if it else 'About'}</p>
+    body = f'''<section class="wrap profilo bio">
+<div class="bio-testa">
+<div class="pass-ritratto"><span class="cordino" style="background:#0F5132"></span><span class="clip"></span>
+<span class="foto-pass"><img src="/assets/img/chi-sono/vincenzo.jpg" alt="{'Vincenzo Zingaro brinda con un bicchiere in mano, all’aperto, tra le palme' if it else 'Vincenzo Zingaro raising a glass outdoors, among palm trees'}" width="900" height="900"></span>
+<span class="pass-nome">ALL AREAS</span></div>
+<div><p class="kicker">{'Chi sono' if it else 'About'}</p>
 <h1>Vincenzo <em>Zingaro</em></h1>
-<p class="dek">{'Backliner. Il curriculum, qui, si legge per storie.' if it else 'Backliner. Here, the CV reads as stories.'}</p>
-<p style="font-size:19px;max-width:640px">{'Man mano che pubblico le storie, in questa pagina comparirà il mio percorso, tour per tour, attraverso quello che mi è successo.' if it else 'As I publish the stories, this page will show my path, tour by tour, through what happened to me.'}</p>
-<h2 style="font-size:42px;margin-top:48px">{'Cosa so fare' if it else 'What I do'}</h2>
+<p class="dek">{'Backliner, ex ricercatore in Estetica, saldatore autodidatta. Da Andria a San Siro, passando per Kant.' if it else 'Backliner, former researcher in Aesthetics, self-taught solderer. From Andria to San Siro, by way of Kant.'}</p></div>
+</div>
+<div class="racconto">{capitoli}<p class="firma">{'— Vincenzo' if it else '— Vincenzo'}</p></div>
+<h2 style="font-size:42px;margin-top:56px">{'Cosa so fare' if it else 'What I do'}</h2>
 <ul class="chips">{''.join(f'<li>{c}</li>' for c in chips)}</ul>
 <p style="margin-top:40px"><a class="btn ghost" href="{PAGES['welcome'][lang]}">{'Perché questo blog' if it else 'Why this blog'} →</a></p>
 </section>'''
-    return page('about', lang, ('Chi sono' if it else 'About') + ' — Backline Tales', 'Vincenzo Zingaro, backliner: il curriculum raccontato per storie.' if it else 'Vincenzo Zingaro, backliner: a CV told through stories.', body)
+    return page('about', lang, ('Chi sono' if it else 'About') + ' — Backline Tales', 'Vincenzo Zingaro, backliner: da Andria ai palazzetti, passando per l’Estetica.' if it else 'Vincenzo Zingaro, backliner: from Andria to the arenas, by way of Aesthetics.', body, og_image='/assets/img/chi-sono/vincenzo.jpg')
 
 def notfound():
     body = '''<section class="wrap mast" style="padding-bottom:96px">
