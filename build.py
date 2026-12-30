@@ -41,7 +41,7 @@ T = {
 }
 
 # Sezioni pronte per essere online. Quello che è False resta qui come bozza ma non viene pubblicato.
-READY = dict(tools=False, contacts=False, pass_photos=False, portrait=False)
+READY = dict(tools=True, contacts=False, pass_photos=False, portrait=False)
 
 BADGES = [
     ("Everyone’s Welcome", 'https://everyoneiswelcome.club/', '/assets/img/badges/everyone-is-welcome.svg'),
@@ -297,27 +297,47 @@ def about_completa(lang):
 </section>'''
     return page('about', lang, ('Chi sono' if it else 'About') + ' — Backline Tales', 'Vincenzo Zingaro, backliner: il curriculum raccontato per storie.' if it else 'Vincenzo Zingaro, backliner: a CV told through stories.', body)
 
+ATTREZZI = [dict(
+  id='rientro', img={'it': '/assets/img/attrezzi/rientro-materiali-it.jpg', 'en': '/assets/img/attrezzi/rientro-materiali-en.jpg'},
+  url={'it': '/attrezzi/rientro-materiali', 'en': '/en/tools/gear-return-list'},
+  xlsx={'it': '/assets/download/rientro-materiali-modello.xlsx', 'en': '/assets/download/gear-return-list-template.xlsx'},
+  tipo={'it': 'Strumento web + modello Excel', 'en': 'Web tool + Excel template'},
+  titolo={'it': 'Rientro materiali', 'en': 'Gear return list'},
+  desc={'it': 'Fine lavoro, palco da smontare, e mille pezzi che devono tornare ognuno al suo posto: al service, al noleggio, alla produzione, alla batterista. Qui elenchi ogni pezzo, gli dai una destinazione colorata e lo spunti quando è tornato a casa.',
+        'en': 'End of the job, a stage to strike, and a thousand pieces that each need to go back where they belong: to the audio vendor, the rental, production, the drummer. Here you list every item, give it a colour-coded destination and tick it off once it is home.'},
+  punti={'it': ['destinazioni colorate e reparti (backline, batteria, monitor, F.O.H.);',
+                'una colonna «Da verificare» per i pezzi orfani e i dubbi;',
+                'riepilogo per destinazione, esportazione in CSV e stampa;',
+                'in italiano e in inglese; i dati restano solo nel tuo browser.'],
+         'en': ['colour-coded destinations and departments (backline, drums, monitors, FOH);',
+                'a “To check” column for orphaned items and doubts;',
+                'a summary per destination, CSV export and printing;',
+                'in English and Italian; your data stays in your browser only.']},
+  xlsx_nota={'it': 'Preferisci un foglio di calcolo? Il modello Excel fa le stesse cose, con riepilogo automatico, e si apre anche in Google Sheets.',
+             'en': 'Prefer a spreadsheet? The Excel template does the same, with an automatic summary, and also opens in Google Sheets.'},
+)]
+
 def tools(lang):
     it = lang == 'it'
-    voci = [('software','Software','HTML · CC BY-NC-SA 4.0','Metronomo visivo' if it else 'Visual metronome',
-             'Ascolta il click audio in ingresso e lo mostra come flash a schermo, riconoscendo il primo movimento dall’altezza della nota e contando 1-2-3-4.' if it else 'Listens to the incoming click and turns it into on-screen flashes, spotting the downbeat by pitch and counting 1-2-3-4.', 'Apri' if it else 'Open'),
-            ('modello','Modello' if it else 'Template','Foglio Google' if it else 'Google Sheet','Ricollocazione materiali' if it else 'Gear relocation sheet',
-             'Il foglio per ricollocare backline, audio e strumenti a fine lavoro, condiviso con gli altri reparti.' if it else 'The sheet for putting backline, audio and instruments back where they belong after a job, shared across departments.', 'Copia' if it else 'Copy'),
-            ('guida','Guida' if it else 'Guide','Pedali' if it else 'Pedals','Relay bypass al posto del 3PDT' if it else 'Relay bypass instead of a 3PDT',
-             'Dal B-Tron III: sostituzione dello switch, recupero del LED originale e pull-down contro il pop.' if it else 'From the B-Tron III: swapping the switch, keeping the original LED and a pull-down against the pop.', 'Leggi' if it else 'Read')]
-    lista = ''.join(f'<div class="voce" data-cat="{c}"><span class="num">{i+1:02d}</span><div><p class="kicker" style="font-size:12px">{tipo} · {meta}</p><h2>{tit}</h2><p>{desc}</p></div><span class="btn" aria-disabled="true">{cta} · {T[lang]["soon"]}</span></div>' for i,(c,tipo,meta,tit,desc,cta) in enumerate(voci))
-    filtri = [('tutti','Tutti' if it else 'All'),('software','Software'),('modello','Modelli' if it else 'Templates'),('guida','Guide' if it else 'Guides')]
+    def voce(i, a):
+        return f'''<article class="attrezzo">
+<a class="att-img" href="{a['url'][lang]}"><img src="{a['img'][lang]}" alt="{'Anteprima dello strumento' if it else 'Preview of the tool'} {a['titolo'][lang]}" width="1200" height="760" loading="lazy"></a>
+<div class="att-testo"><p class="kicker" style="font-size:12px">{i+1:02d} · {a['tipo'][lang]}</p>
+<h2>{a['titolo'][lang]}</h2>
+<p>{a['desc'][lang]}</p>
+<ul class="elenco">{''.join(f'<li>{x}</li>' for x in a['punti'][lang])}</ul>
+<div class="bottoni"><a class="btn" href="{a['url'][lang]}">{'Apri lo strumento' if it else 'Open the tool'} →</a><a class="btn ghost" href="{a['xlsx'][lang]}" download>{'Scarica il modello Excel' if it else 'Download the Excel template'}</a></div>
+<p class="nota-xlsx">{a['xlsx_nota'][lang]}</p></div>
+</article>'''
     body = f'''<div class="wrap">
 <section class="att-hero">
 <p class="kicker">{'Per le colleghe · prendete pure' if it else 'For fellow techs · help yourselves'}</p>
 <h1>{'Cassetta degli <em>attrezzi</em>' if it else 'The <em>toolbox</em>'}</h1>
-<p style="font-size:20px;max-width:640px;margin:18px 0 0">{'Software, modelli e guide nati per risolvere problemi veri durante il tour. Prendi, usa, adatta: e se migliori qualcosa, raccontamelo.' if it else 'Software, templates and guides born from real problems on tour. Take them, use them, adapt them, and if you improve something, tell me.'}</p>
+<p style="font-size:20px;max-width:640px;margin:18px 0 0">{'Strumenti nati per risolvere problemi veri durante il tour. Prendi, usa, adatta: gratis, a patto di riconoscere chi ha fatto cosa.' if it else 'Tools born from real problems on tour. Take them, use them, adapt them: free, as long as you credit who made what.'}</p>
 </section>
-<div class="filtri" role="group" aria-label="{'Filtra per tipo' if it else 'Filter by type'}" data-filtro="lista-attrezzi">{''.join(f'<button type="button" data-valore="{k}" aria-pressed="{"true" if k=="tutti" else "false"}">{v}</button>' for k,v in filtri)}</div>
-<div class="lista" id="lista-attrezzi">{lista}</div>
-<div class="cta"><p>{'Hai un attrezzo da proporre o una correzione da segnalare?' if it else 'Got a tool to suggest or a fix to report?'}</p><a class="btn" href="{PAGES['about'][lang]}#contatti">{'Scrivimi' if it else 'Get in touch'}</a></div>
+<div class="attrezzi">{''.join(voce(i, a) for i, a in enumerate(ATTREZZI))}</div>
 </div>'''
-    return page('tools', lang, ('Cassetta degli attrezzi' if it else 'Toolbox') + ' — Backline Tales', 'Strumenti per backliner: software, modelli e guide.' if it else 'Tools for backline techs: software, templates and guides.', body)
+    return page('tools', lang, ('Cassetta degli attrezzi' if it else 'Toolbox') + ' — Backline Tales', 'Strumenti per backliner e tecnici di tour: gratis, da usare e adattare.' if it else 'Tools for backline and touring techs: free to use and adapt.', body, og_image=ATTREZZI[0]['img'][lang])
 
 
 def condividi(lang, path, titolo, teaser=None):

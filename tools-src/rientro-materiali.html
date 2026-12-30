@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rientro materiali</title>
+<meta name="claude:search" content="Strumento per tecnici di tour e concerti che tiene traccia di backline e materiali audio da riconsegnare a fine lavoro. Si definiscono destinazioni colorate e reparti, si elenca ogni pezzo con quantità e note, si spunta quando è tornato a posto. Interfaccia in italiano e inglese, con riepilogo per destinazione ed esportazione in CSV. Simile a una checklist di carico o a un packing list per la crew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#20252a);--ink:light-dark(#0b0c0d,#eef1f3);--mute:light-dark(#50595f,#9aa4ab);--line:light-dark(#b9c2c9,#343b41);--red:#e8251a;--field:light-dark(#f3f5f7,#2a3036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--field);border-radius:5px;padding:8px 10px;min-height:44px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.noprint{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0b0c0d;color:#eef1f3;padding:22px 0 18px}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:#aab3ba;max-width:60ch}
+.lang{display:flex;gap:6px}.lang button{background:transparent;color:#eef1f3;border-color:#4a5258}.lang button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.ev{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ev input{max-width:460px;background:#20252a;border-color:#4a5258;color:#eef1f3;font-weight:600}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div><h1 data-t="title">Rientro materiali</h1><p data-t="lead">Elenca ogni pezzo, indica dove deve tornare, spunta quando è a posto.</p></div>
+   <div class="lang noprint"><button id="l-it" aria-pressed="true">IT</button><button id="l-en" aria-pressed="false">EN</button></div>
+  </div>
+  <div class="ev"><label for="event" class="vh" data-t="eventLbl" style="position:absolute;left:-9999px">Lavoro</label><input id="event" data-ph="eventPh" placeholder="Nome del lavoro o della data"></div>
+ </div>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;padding:18px 0}
+@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr)}}
+.big{background:var(--panel);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.big .n{font:700 clamp(44px,8vw,76px)/1 "Inter Tight",sans-serif}
+.big .n small{font-size:.4em;color:var(--mute);font-weight:600}
+.meter{height:14px;background:var(--field);border-radius:7px;overflow:hidden}.meter i{display:block;height:100%;background:var(--red);transition:width .3s}
+.strips{display:flex;flex-direction:column;gap:6px}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel);border-radius:6px;overflow:hidden;font-size:14px}
+.strip b{display:block;padding:7px 10px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip s{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.strip u{display:block;height:4px;background:var(--field);border-radius:2px;margin-top:5px}.strip u i{display:block;height:100%;border-radius:2px}
+.strip em{font-style:normal;padding-right:10px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.sample{font-size:13px;color:var(--mute)}
+</style>
+<main class="wrap">
+<section class="board">
+ <div class="big">
+  <div class="n" id="bigN">0<small> / 0</small></div>
+  <div data-t="bigLbl" style="color:var(--mute)">pezzi ricollocati</div>
+  <div class="meter"><i id="bigBar" style="width:0"></i></div>
+  <div id="warn" style="font-weight:600;color:var(--red)"></div>
+ </div>
+ <div class="strips" id="strips"></div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);padding:10px;border-radius:8px}
+.bar input[type=search]{flex:1 1 220px;width:auto}
+.bar select{width:auto;flex:0 1 220px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 6px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.spacer{flex:1}
+</style>
+<section class="bar noprint">
+ <input type="search" id="q" data-ph="search" placeholder="Cerca materiale o nota">
+ <select id="fdep" aria-label="Reparto"></select>
+ <label class="chk"><input type="checkbox" id="hide"><span data-t="hideDone">Nascondi ricollocati</span></label>
+ <span class="spacer"></span>
+ <button id="undo" data-t="undo">Annulla</button>
+ <button id="setup" data-t="setup">Destinazioni e reparti</button>
+ <button id="exp" data-t="export">Esporta</button>
+ <button id="prt" data-t="print">Stampa</button>
+</section>
+
+<style>
+.groups{display:flex;flex-direction:column;gap:14px;padding:14px 0 40px}
+.grp{background:var(--panel);border-radius:8px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.gh h2{font-size:22px;flex:1}
+.gh .c{font-weight:600;font-variant-numeric:tabular-nums}
+.gh button{min-height:36px;background:rgba(255,255,255,.18);border-color:currentColor;color:inherit}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;text-align:start;color:var(--mute);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{min-height:38px;padding:6px 8px;background:transparent;border-color:transparent}
+td input:hover,td select:hover,td input:focus,td select:focus{border-color:var(--line);background:var(--field)}
+td.ck{width:52px;text-align:center}td.ck input{width:24px;height:24px;min-height:0;accent-color:var(--red)}
+td.q{width:84px}td.dep{width:150px}td.dst{width:200px}td.q input{text-align:center}
+td.x{width:52px}td.x button{min-height:38px;padding:0 10px;border-color:transparent;background:transparent;color:var(--mute)}
+tr.done td:not(.ck) input{text-decoration:line-through;color:var(--mute)}
+td.v input{color:#b23b00}
+tr.ver td.v input{background:light-dark(#fff1c2,#4a3d10)}
+.empty{padding:14px;color:var(--mute);font-size:14px}
+@media(max-width:700px){table{font-size:14px}thead{display:none}tr{display:grid;grid-template-columns:52px minmax(0,1fr) 84px 52px;padding:6px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 4px}td.mat{grid-column:2}td.det,td.v,td.dep,td.dst{grid-column:1/-1}}
+</style>
+<p class="sample" id="sampleNote"></p>
+<section class="groups" id="groups"></section>
+</main>
+
+<style>
+dialog{border:0;border-radius:10px;padding:0;max-width:720px;width:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.db{padding:16px 18px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow:auto}
+.row{display:flex;gap:8px;align-items:center}
+.row input[type=color]{width:52px;padding:4px;flex:none}
+.row button{flex:none}
+.dlist{display:flex;flex-direction:column;gap:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+textarea{min-height:180px;font:13px/1.4 ui-monospace,monospace}
+.hint{font-size:14px;color:var(--mute);margin:0}
+</style>
+<dialog id="dSetup">
+ <div class="dh"><h3 data-t="setup">Destinazioni e reparti</h3><button id="cSetup" data-t="close">Chiudi</button></div>
+ <div class="db">
+  <h3 data-t="dests" style="font-size:18px">Destinazioni</h3>
+  <p class="hint" data-t="destsHint">Dove deve tornare ogni pezzo: service, noleggio, produzione, persone. Ogni destinazione ha il suo colore.</p>
+  <div class="dlist" id="destList"></div>
+  <button id="addDest" data-t="addDest">+ Aggiungi destinazione</button>
+  <h3 data-t="deps" style="font-size:18px;margin-top:8px">Reparti</h3>
+  <p class="hint" data-t="depsHint">Chi compila o segue il materiale: backline, batteria, monitor, F.O.H.</p>
+  <div class="dlist" id="depList"></div>
+  <button id="addDep" data-t="addDep">+ Aggiungi reparto</button>
+  <h3 data-t="data" style="font-size:18px;margin-top:8px">Dati</h3>
+  <div class="acts">
+   <button id="loadEx" data-t="loadEx">Carica esempio</button>
+   <button id="clearAll" data-t="clear">Svuota tutto</button>
+   <label class="chk" style="border:1px solid var(--line);border-radius:6px;padding:0 14px;font-weight:600"><span data-t="importJ">Importa backup</span><input type="file" id="imp" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
+  </div>
+  <p class="hint" data-t="saveHint">I dati restano solo in questo browser. Per passarli a un collega o non perderli, esporta un backup.</p>
+ </div>
+</dialog>
+<dialog id="dExp">
+ <div class="dh"><h3 data-t="export">Esporta</h3><button id="cExp" data-t="close">Chiudi</button></div>
+ <div class="db">
+  <div class="acts"><button id="eCsv" class="pri">CSV (Excel, Google Sheets)</button><button id="eJson" data-t="backup">Backup (.json)</button></div>
+  <p class="hint" data-t="expHint">Se il file non si scarica, copia il testo e incollalo in un file o in un foglio di calcolo.</p>
+  <textarea id="expTxt" readonly aria-label="Export"></textarea>
+  <div class="acts"><button id="copy" data-t="copy">Copia</button><span id="copied" class="hint"></span></div>
+ </div>
+</dialog>
+<dialog id="dAsk">
+ <div class="db"><p id="askTxt" style="margin:0;font-weight:600"></p><div class="acts"><button id="askYes" class="pri" data-t="yes">Sì</button><button id="askNo" data-t="no">No</button></div></div>
+</dialog>
+
+<script>
+{
+const T={
+ it:{title:"Rientro materiali",lead:"Elenca ogni pezzo, indica dove deve tornare, spunta quando è a posto.",eventPh:"Nome del lavoro o della data",eventLbl:"Lavoro",bigLbl:"pezzi ricollocati",search:"Cerca materiale o nota",allDeps:"Tutti i reparti",hideDone:"Nascondi ricollocati",undo:"Annulla",setup:"Destinazioni e reparti",export:"Esporta",print:"Stampa",close:"Chiudi",dests:"Destinazioni",destsHint:"Dove deve tornare ogni pezzo: service, noleggio, produzione, persone. Ogni destinazione ha il suo colore.",deps:"Reparti",depsHint:"Chi compila o segue il materiale: backline, batteria, monitor, F.O.H.",addDest:"+ Aggiungi destinazione",addDep:"+ Aggiungi reparto",data:"Dati",loadEx:"Carica esempio",clear:"Svuota tutto",importJ:"Importa backup",saveHint:"I dati restano solo in questo browser. Per passarli a un collega o non perderli, esporta un backup.",backup:"Backup (.json)",expHint:"Se il file non si scarica, copia il testo e incollalo in un file o in un foglio di calcolo.",copy:"Copia",copied:"Copiato",yes:"Sì",no:"No",
+  h:["✓","Materiale","Q.tà","Uso e dettagli","Da verificare","Reparto","Destinazione",""],add:"+ Riga",none:"Nessun pezzo",del:"Elimina",newDest:"Nuova destinazione",newDep:"Nuovo reparto",
+  askDel:n=>`Eliminare «${n}»? I suoi pezzi passano a «Da identificare».`,askDep:n=>`Eliminare il reparto «${n}»? I suoi pezzi restano senza reparto.`,askClear:"Cancellare tutti i pezzi, le destinazioni e i reparti?",askEx:"Sostituire i dati attuali con l'esempio?",
+  toVer:n=>n?`${n} da verificare`:"",unknown:"Da identificare",sampleNote:"Dati di esempio inventati: modificali o svuota tutto dalle impostazioni.",csv:["Ricollocato","Reparto","Destinazione","Materiale","Quantità","Uso e dettagli","Da verificare"],yesNo:["Sì","No"],badFile:"File non valido"},
+ en:{title:"Gear return list",lead:"List every item, set where it goes back to, tick it once it's there.",eventPh:"Show or job name",eventLbl:"Job",bigLbl:"items returned",search:"Search item or note",allDeps:"All departments",hideDone:"Hide returned",undo:"Undo",setup:"Destinations and departments",export:"Export",print:"Print",close:"Close",dests:"Destinations",destsHint:"Where each item goes back to: audio vendor, rental, production, people. Each destination has its own colour.",deps:"Departments",depsHint:"Who fills in or looks after the gear: backline, drums, monitors, FOH.",addDest:"+ Add destination",addDep:"+ Add department",data:"Data",loadEx:"Load example",clear:"Clear all",importJ:"Import backup",saveHint:"Data stays in this browser only. Export a backup to share it with a colleague or keep it safe.",backup:"Backup (.json)",expHint:"If the file doesn't download, copy the text and paste it into a file or a spreadsheet.",copy:"Copy",copied:"Copied",yes:"Yes",no:"No",
+  h:["✓","Item","Qty","Use and details","To check","Department","Destination",""],add:"+ Row",none:"No items",del:"Delete",newDest:"New destination",newDep:"New department",
+  askDel:n=>`Delete “${n}”? Its items move to “Unidentified”.`,askDep:n=>`Delete department “${n}”? Its items keep no department.`,askClear:"Delete all items, destinations and departments?",askEx:"Replace current data with the example?",
+  toVer:n=>n?`${n} to check`:"",unknown:"Unidentified",sampleNote:"Made-up sample data: edit it, or clear everything from the settings.",csv:["Returned","Department","Destination","Item","Quantity","Use and details","To check"],yesNo:["Yes","No"],badFile:"Invalid file"}
+};
+const PAL=["#1a59bf","#c75905","#6b38a6","#05736b","#2e7d32","#b81a6b","#7a7310","#4d5c6b","#0b7fae","#8c4a2e"];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ink=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?"#0b0c0d":"#fff"};
+const $=id=>document.getElementById(id);
+const KEY="rientro-materiali-v1";
+
+function example(lang){
+ const it=lang!=="en";
+ const d=[["Service audio",PAL[0]],["Noleggio backline",PAL[1]],["Produzione",PAL[2]],[it?"Batterista (personali)":"Drummer (personal)",PAL[4]],[it?"Da identificare":"Unidentified","#e8251a"]].map(([name,color])=>({id:uid(),name:it?name:{"Service audio":"Audio vendor","Noleggio backline":"Backline rental","Produzione":"Production"}[name]||name,color}));
+ const p=(it?["Backline","Batteria","Monitor","F.O.H."]:["Backline","Drums","Monitors","FOH"]).map(name=>({id:uid(),name}));
+ const R=(dep,dest,mat,qty,det="",ver="",done=false)=>({id:uid(),dep:p[dep].id,dest:d[dest].id,mat,qty,det,ver,done});
+ const items=it?[
+  R(0,0,"D.I. attive",4,"Tastiere"),R(0,0,"Stagebox 8 canali",2,""),R(0,0,"Cavi XLR 10 m","vari","",""),R(2,0,"Radiomicrofoni palmari",4,"Voce e cori"),R(2,0,"Trasmettitori IEM",3,"Uno ha l'antenna allentata","",false),
+  R(0,1,"Stand tastiera doppio",1,""),R(0,1,"Amplificatore basso con flight case",1,"Spare"),R(1,1,"Batteria completa con hardware",1,"Senza piatti"),R(0,1,"Pedali sustain",2,"",""),
+  R(3,2,"Cassa di talkback",1,"Usata in regia monitor"),R(3,2,"Prolunghe 16A",6,"",""),
+  R(1,3,"Borsa piatti",1,""),R(1,3,"Rullante e pedale",1,"In custodia morbida"),
+  R(0,4,"Accordatore a pedale",1,"","Del bassista o del noleggio?"),R(2,4,"Cavo USB-C corto",1,"","Chi l'ha portato?")]
+ :[R(0,0,"Active DI boxes",4,"Keys"),R(0,0,"8-channel stagebox",2,""),R(0,0,"XLR cables 10 m","various"),R(2,0,"Handheld wireless mics",4,"Lead and backing vocals"),R(2,0,"IEM transmitters",3,"One has a loose antenna"),
+  R(0,1,"Double keyboard stand",1,""),R(0,1,"Bass amp with flight case",1,"Spare"),R(1,1,"Drum kit with hardware",1,"No cymbals"),R(0,1,"Sustain pedals",2,""),
+  R(3,2,"Talkback speaker",1,"Used at monitor desk"),R(3,2,"16A extension cables",6,""),
+  R(1,3,"Cymbal bag",1,""),R(1,3,"Snare and pedal",1,"In soft case"),
+  R(0,4,"Pedal tuner",1,"","Bass player's or rental's?"),R(2,4,"Short USB-C cable",1,"","Who brought it?")];
+ items[0].done=true;items[5].done=true;items[11].done=true;
+ return {v:1,lang,event:it?"Tour d'esempio – data di Bologna":"Sample tour – Bologna date",dests:d,deps:p,items,sample:true};
+}
+function blank(lang){return {v:1,lang,event:"",dests:[{id:uid(),name:T[lang].unknown,color:"#e8251a"}],deps:[],items:[],sample:false}}
+
+let S,ui={q:"",dep:"all",hide:false},hist=[];
+function start(data){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+ S=data&&data.S?data.S:saved&&saved.v===1?saved:example((navigator.language||"it").startsWith("it")?"it":"en");
+ if(data&&data.ui)ui=data.ui;
+ apply();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function push(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();$("undo").disabled=false}
+function commit(){save();render()}
+const L=()=>T[S.lang];
+const unk=()=>S.dests.find(d=>d.name===T.it.unknown||d.name===T.en.unknown)||S.dests[S.dests.length-1];
+
+function apply(){
+ const t=L();document.documentElement.lang=S.lang;document.title=t.title;
+ document.querySelectorAll("[data-t]").forEach(e=>{const v=t[e.dataset.t];if(typeof v==="string")e.textContent=v});
+ document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t[e.dataset.ph]);
+ $("l-it").setAttribute("aria-pressed",S.lang==="it");$("l-en").setAttribute("aria-pressed",S.lang==="en");
+ $("event").value=S.event;$("q").value=ui.q;$("hide").checked=ui.hide;$("undo").disabled=!hist.length;
+ render();
+}
+function opts(list,sel,empty){return (empty?`<option value="">—</option>`:"")+list.map(x=>`<option value="${x.id}"${x.id===sel?" selected":""}>${esc(x.name)}</option>`).join("")}
+
+function render(){
+ const t=L(),q=ui.q.trim().toLowerCase();
+ $("fdep").innerHTML=`<option value="all">${esc(t.allDeps)}</option>`+opts(S.deps,ui.dep);
+ if(ui.dep!=="all"&&!S.deps.some(d=>d.id===ui.dep))ui.dep="all";
+ $("fdep").value=ui.dep;
+ const done=S.items.filter(i=>i.done&&i.mat).length,tot=S.items.filter(i=>i.mat).length,ver=S.items.filter(i=>i.mat&&i.ver).length;
+ $("bigN").innerHTML=`${done}<small> / ${tot}</small>`;$("bigBar").style.width=(tot?done/tot*100:0)+"%";$("warn").textContent=t.toVer(ver);
+ $("strips").innerHTML=S.dests.map(d=>{const its=S.items.filter(i=>i.dest===d.id&&i.mat),k=its.filter(i=>i.done).length,p=its.length?k/its.length*100:0;
+  return `<div class="strip"><b><s style="background:${d.color}"></s>${esc(d.name)}<u><i style="background:${d.color};width:${p}%"></i></u></b><em>${k}/${its.length}</em></div>`}).join("");
+ $("sampleNote").textContent=S.sample?t.sampleNote:"";
+ const H=t.h;
+ $("groups").innerHTML=S.dests.map(d=>{
+  let its=S.items.filter(i=>i.dest===d.id);
+  if(ui.dep!=="all")its=its.filter(i=>i.dep===ui.dep);
+  if(ui.hide)its=its.filter(i=>!i.done);
+  if(q)its=its.filter(i=>(i.mat+" "+i.det+" "+i.ver).toLowerCase().includes(q));
+  const all=S.items.filter(i=>i.dest===d.id&&i.mat),k=all.filter(i=>i.done).length,fg=ink(d.color);
+  return `<section class="grp" style="border-left:6px solid ${d.color}"><div class="gh" style="background:${d.color};color:${fg}"><h2>${esc(d.name)}</h2><span class="c">${k}/${all.length}</span><button class="noprint" data-add="${d.id}">${esc(t.add)}</button></div>
+  ${its.length?`<table><thead><tr><th>${H[0]}</th><th>${H[1]}</th><th>${H[2]}</th><th>${H[3]}</th><th>${H[4]}</th><th>${H[5]}</th><th>${H[6]}</th><th></th></tr></thead><tbody>${its.map(i=>`
+  <tr data-id="${i.id}" class="${i.done?"done":""} ${i.ver?"ver":""}">
+   <td class="ck"><input type="checkbox" data-f="done" aria-label="${H[0]}"${i.done?" checked":""}></td>
+   <td class="mat"><input data-f="mat" value="${esc(i.mat)}" aria-label="${H[1]}" placeholder="${H[1]}"></td>
+   <td class="q"><input data-f="qty" value="${esc(i.qty)}" aria-label="${H[2]}"></td>
+   <td class="det"><input data-f="det" value="${esc(i.det)}" aria-label="${H[3]}"></td>
+   <td class="v"><input data-f="ver" value="${esc(i.ver)}" aria-label="${H[4]}"></td>
+   <td class="dep"><select data-f="dep" aria-label="${H[5]}">${opts(S.deps,i.dep,true)}</select></td>
+   <td class="dst"><select data-f="dest" aria-label="${H[6]}">${opts(S.dests,i.dest)}</select></td>
+   <td class="x noprint"><button data-del aria-label="${esc(t.del)}">✕</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${esc(t.none)}</div>`}</section>`}).join("");
+}
+
+function renderSetup(){
+ const t=L();
+ $("destList").innerHTML=S.dests.map(d=>`<div class="row" data-d="${d.id}"><input type="color" value="${d.color}" aria-label="Colore"><input value="${esc(d.name)}" aria-label="${esc(t.dests)}"><button data-up aria-label="Su">↑</button><button data-x aria-label="${esc(t.del)}">✕</button></div>`).join("");
+ $("depList").innerHTML=S.deps.map(d=>`<div class="row" data-p="${d.id}"><input value="${esc(d.name)}" aria-label="${esc(t.deps)}"><button data-x aria-label="${esc(t.del)}">✕</button></div>`).join("");
+}
+
+let askCb=null;
+function ask(txt,cb){$("askTxt").textContent=txt;askCb=cb;$("dAsk").showModal()}
+$("askYes").onclick=()=>{$("dAsk").close();askCb&&askCb()};$("askNo").onclick=()=>$("dAsk").close();
+
+$("l-it").onclick=()=>{S.lang="it";save();apply();if($("dSetup").open)renderSetup()};
+$("l-en").onclick=()=>{S.lang="en";save();apply();if($("dSetup").open)renderSetup()};
+$("event").oninput=e=>{S.event=e.target.value;save()};
+$("q").oninput=e=>{ui.q=e.target.value;render()};
+$("fdep").onchange=e=>{ui.dep=e.target.value;render()};
+$("hide").onchange=e=>{ui.hide=e.target.checked;render()};
+$("undo").onclick=()=>{const p=hist.pop();if(p){S=JSON.parse(p);save();apply()}};
+$("prt").onclick=()=>{try{window.print()}catch{}};
+
+const G=$("groups");
+let typing=null;
+G.addEventListener("input",e=>{const f=e.target.dataset.f,tr=e.target.closest("tr");if(!f||!tr||e.target.type==="checkbox"||e.target.tagName==="SELECT")return;
+ const it=S.items.find(i=>i.id===tr.dataset.id);if(!it)return;if(typing!==it.id+f){push();typing=it.id+f}it[f]=e.target.value;S.sample=false;save();
+ if(f==="ver")tr.classList.toggle("ver",!!it.ver)});
+G.addEventListener("change",e=>{const f=e.target.dataset.f,tr=e.target.closest("tr");if(!f||!tr)return;const it=S.items.find(i=>i.id===tr.dataset.id);if(!it)return;
+ typing=null;if(e.target.type==="checkbox"){push();it.done=e.target.checked}else if(e.target.tagName==="SELECT"){push();it[f]=e.target.value}commit()});
+G.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.add){push();const id=uid();S.items.push({id,dep:ui.dep!=="all"?ui.dep:"",dest:b.dataset.add,mat:"",qty:1,det:"",ver:"",done:false});ui.hide=false;$("hide").checked=false;commit();G.querySelector(`tr[data-id="${id}"] input[data-f=mat]`)?.focus()}
+ if(b.hasAttribute("data-del")){push();const id=b.closest("tr").dataset.id;S.items=S.items.filter(i=>i.id!==id);commit()}});
+
+$("setup").onclick=()=>{renderSetup();$("dSetup").showModal()};
+$("cSetup").onclick=()=>$("dSetup").close();
+$("dSetup").addEventListener("close",render);
+$("addDest").onclick=()=>{push();S.dests.splice(Math.max(0,S.dests.length-1),0,{id:uid(),name:L().newDest,color:PAL[S.dests.length%PAL.length]});save();renderSetup();$("destList").querySelectorAll("input:not([type=color])")[Math.max(0,S.dests.length-2)]?.select()};
+$("addDep").onclick=()=>{push();S.deps.push({id:uid(),name:L().newDep});save();renderSetup();[...$("depList").querySelectorAll("input")].pop()?.select()};
+$("destList").addEventListener("input",e=>{const r=e.target.closest("[data-d]"),d=S.dests.find(x=>x.id===r.dataset.d);if(e.target.type==="color")d.color=e.target.value;else d.name=e.target.value;save()});
+$("destList").addEventListener("change",()=>push());
+$("destList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest("[data-d]"),i=S.dests.findIndex(x=>x.id===r.dataset.d),d=S.dests[i];
+ if(b.hasAttribute("data-up")&&i>0){push();S.dests.splice(i-1,0,S.dests.splice(i,1)[0]);save();renderSetup()}
+ if(b.hasAttribute("data-x")){if(S.dests.length<2)return;ask(L().askDel(d.name),()=>{push();S.dests.splice(i,1);let u=unk();if(!u){u={id:uid(),name:L().unknown,color:"#e8251a"};S.dests.push(u)}S.items.forEach(it=>{if(it.dest===d.id)it.dest=u.id});save();renderSetup()})}});
+$("depList").addEventListener("input",e=>{const r=e.target.closest("[data-p]");S.deps.find(x=>x.id===r.dataset.p).name=e.target.value;save()});
+$("depList").addEventListener("click",e=>{const b=e.target.closest("button[data-x]");if(!b)return;const id=b.closest("[data-p]").dataset.p,d=S.deps.find(x=>x.id===id);
+ ask(L().askDep(d.name),()=>{push();S.deps=S.deps.filter(x=>x.id!==id);S.items.forEach(i=>{if(i.dep===id)i.dep=""});save();renderSetup()})});
+$("loadEx").onclick=()=>ask(L().askEx,()=>{push();S=example(S.lang);save();apply();renderSetup()});
+$("clearAll").onclick=()=>ask(L().askClear,()=>{push();S=blank(S.lang);save();apply();renderSetup()});
+$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.v!==1||!Array.isArray(d.items))throw 0;push();S=d;save();apply();renderSetup()}catch{ask(L().badFile,()=>{})}e.target.value=""};
+
+const fname=ext=>(S.event||"rientro-materiali").replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/\s+/g,"-")+"."+ext;
+function csv(){const t=L(),q=v=>`"${String(v??"").replace(/"/g,'""')}"`,dn=id=>S.dests.find(d=>d.id===id)?.name||"",pn=id=>S.deps.find(d=>d.id===id)?.name||"";
+ const rows=S.dests.flatMap(d=>S.items.filter(i=>i.dest===d.id&&i.mat)).map(i=>[i.done?t.yesNo[0]:t.yesNo[1],pn(i.dep),dn(i.dest),i.mat,i.qty,i.det,i.ver]);
+ return [t.csv,...rows].map(r=>r.map(q).join(S.lang==="it"?";":",")).join("\r\n")}
+function out(text,name,type){$("expTxt").value=text;$("copied").textContent="";try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([type.includes("csv")?"\ufeff"+text:text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}catch{}}
+$("exp").onclick=()=>{$("expTxt").value=csv();$("copied").textContent="";$("dExp").showModal()};
+$("cExp").onclick=()=>$("dExp").close();
+$("eCsv").onclick=()=>out(csv(),fname("csv"),"text/csv;charset=utf-8");
+$("eJson").onclick=()=>out(JSON.stringify(S,null,1),fname("json"),"application/json");
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("expTxt").value);$("copied").textContent=L().copied}catch{$("expTxt").select()}};
+
+window.claude?.hot?.snapshot?.(()=>({S,ui}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
